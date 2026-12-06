@@ -1,0 +1,19 @@
+/* Scoped team styles */
+#kd-team{padding:clamp(28px,4vw,58px) 0 48px;background:radial-gradient(ellipse at 86% 32%,#33271a 0%,#101114 64%)}
+#kd-team .kd-eyebrow{font-size:12px;letter-spacing:1.6px;color:var(--gold,#e4b46a);margin:0 0 16px;text-transform:uppercase}
+#kd-team .kd-heading{font-size:clamp(33px,3.8vw,55px);letter-spacing:-.05em;line-height:1.07;margin:0 0 15px}
+#kd-team .kd-heading span{color:var(--gold,#e4b46a)}
+#kd-team .kd-intro{max-width:720px;margin:0 0 26px;color:var(--muted,#b9b9ba);font-size:clamp(15px,1.35vw,19px)}
+#kd-team .kd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+#kd-team .kd-grid[data-count="1"]{grid-template-columns:minmax(0,420px)}
+#kd-team .kd-grid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:950px}
+#kd-team .kd-person{background:radial-gradient(ellipse at 0% 0%,#30271b 0%,transparent 55%),#161719;border:1px solid #bba47c50;border-radius:18px;padding:26px 24px;text-align:center;display:flex;align-items:center;flex-direction:column;transition:border-color .25s,transform .25s}
+#kd-team .kd-person:hover{border-color:#e4b46a99;transform:translateY(-4px)}
+#kd-team .kd-portrait{width:172px;height:172px;border:1px solid var(--gold,#e4b46a);padding:3px;border-radius:50%;background:#27231d;margin-bottom:23px}
+#kd-team .kd-portrait img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+#kd-team .kd-person h3{font-size:24px;line-height:1.2;letter-spacing:-.4px;margin:0}
+#kd-team .kd-role{color:var(--gold,#e4b46a);font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:center;margin:5px 0 12px}
+#kd-team .kd-desc{border-top:1px solid var(--line,#ffffff20);padding-top:17px;font-size:15px;line-height:1.55;color:var(--muted,#b9b9ba);width:100%;margin:0}
+@media(max-width:850px){#kd-team .kd-grid{gap:14px}#kd-team .kd-person{padding:24px 16px}#kd-team .kd-portrait{width:140px;height:140px}}
+@media(max-width:680px){#kd-team{padding:30px 0}#kd-team .kd-grid,#kd-team .kd-grid[data-count="1"],#kd-team .kd-grid[data-count="2"]{grid-template-columns:1fr;max-width:none;gap:12px}#kd-team .kd-person{padding:20px;text-align:left;display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:15px;align-items:start}#kd-team .kd-portrait{grid-row:1/3;align-self:center;width:88px;height:88px;margin:0}#kd-team .kd-person h3{font-size:20px;align-self:end}#kd-team .kd-role{font-size:13px;min-height:0;margin:5px 0 0;justify-content:flex-start;align-items:start}#kd-team .kd-desc{grid-column:1/-1;margin-top:16px;padding-top:13px;font-size:14px}#kd-team .kd-intro{font-size:15px;margin-bottom:20px}}
+@media(prefers-reduced-motion:reduce){#kd-team .kd-person{transition:none}#kd-team .kd-person:hover{transform:none}}
