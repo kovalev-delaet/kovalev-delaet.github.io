@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://kovalev-delaet.github.io/sitemap.xml
