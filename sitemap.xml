@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kovalev-delaet.github.io/</loc></url>
+  <url><loc>https://kovalev-delaet.github.io/web/</loc></url>
+  <url><loc>https://kovalev-delaet.github.io/presentations/</loc></url>
+  <url><loc>https://kovalev-delaet.github.io/analytics/</loc></url>
+  <url><loc>https://kovalev-delaet.github.io/crm/</loc></url>
+  <url><loc>https://kovalev-delaet.github.io/system/</loc></url>
+  <url><loc>https://kovalev-delaet.github.io/sales/</loc></url>
 </urlset>
