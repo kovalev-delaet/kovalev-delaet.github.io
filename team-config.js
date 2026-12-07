@@ -26,7 +26,9 @@ window.KD_TEAM_CONFIG = {
           "Управление и сопровождение проектов",
           "Коммерческая аналитика",
           "Оптимизация бизнес-процессов",
-          "Цифровые инструменты и ИИ-решения"
+          "Цифровые инструменты и ИИ-решения",
+          "Создание сайтов и лендингов",
+          "Создание и оформление Telegram-каналов, Instagram-аккаунтов и сообществ ВКонтакте"
         ],
         "education": "Синергия — коммерция, менеджер по продажам"
       },
@@ -50,7 +52,9 @@ window.KD_TEAM_CONFIG = {
           "Project management and support",
           "Commercial analytics",
           "Business process optimisation",
-          "Digital tools and AI solutions"
+          "Digital tools and AI solutions",
+          "Website and landing page development",
+          "Creation and setup of Telegram channels, Instagram accounts and VK communities"
         ],
         "education": "Synergy — Commerce, Sales Manager"
       }
@@ -94,7 +98,11 @@ window.KD_TEAM_CONFIG = {
           "Воронки продаж и юнит-экономика",
           "Обучение менеджеров и скрипты продаж",
           "Автоматизация, ИИ и чат-боты",
-          "Анализ целевой аудитории"
+          "Анализ целевой аудитории",
+          "Создание сайтов и лендингов",
+          "Создание и оформление Telegram-каналов, Instagram-аккаунтов и сообществ ВКонтакте",
+          "SEO-продвижение сайтов",
+          "Настройка контекстной рекламы"
         ],
         "education": "РЭУ им. Г. В. Плеханова — финансы и кредит"
       },
@@ -118,7 +126,11 @@ window.KD_TEAM_CONFIG = {
           "Sales funnels and unit economics",
           "Sales team training and scripts",
           "Automation, AI and chatbots",
-          "Target audience analysis"
+          "Target audience analysis",
+          "Website and landing page development",
+          "Creation and setup of Telegram channels, Instagram accounts and VK communities",
+          "Search engine optimisation (SEO)",
+          "Contextual advertising setup"
         ],
         "education": "Plekhanov Russian University of Economics — Finance and Credit"
       }
