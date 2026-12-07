@@ -27,7 +27,8 @@ window.KD_TEAM_CONFIG = {
           "Коммерческая аналитика",
           "Оптимизация бизнес-процессов",
           "Цифровые инструменты и ИИ-решения"
-        ]
+        ],
+        "education": "Синергия — коммерция, менеджер по продажам (2026)"
       },
       "en": {
         "name": "Oleg Kovalev",
@@ -50,7 +51,8 @@ window.KD_TEAM_CONFIG = {
           "Commercial analytics",
           "Business process optimisation",
           "Digital tools and AI solutions"
-        ]
+        ],
+        "education": "Synergy — Commerce, Sales Manager (2026)"
       }
     },
     {
