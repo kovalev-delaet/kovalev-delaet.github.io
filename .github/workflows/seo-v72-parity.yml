@@ -137,8 +137,37 @@ jobs:
                   for prop in ['title','description','canonical','hreflang="ru"','hreflang="en"','application/ld+json']:
                       assert prop in output
                   path.write_text(output,encoding='utf-8')
+          # Reuse exact approved embedded logo, not a redrawn mark.
+          import base64,io
+          from PIL import Image
+          mark=get(r'<img class="brand-logo" src="data:image/[^;]+;base64,([^"]+)"[^>]*>',base[0])
+          image=Image.open(io.BytesIO(base64.b64decode(mark))).convert('RGB')
+          assert image.size==(160,160),image.size
+          image.save(dest/'favicon.png')
+          image.save(dest/'favicon.ico',sizes=[(16,16),(32,32),(48,48),(64,64)])
+          site='https://kovalev-delaet.github.io/'
+          icons='<link rel="icon" type="image/png" sizes="160x160" href="/favicon.png"><link rel="icon" type="image/x-icon" href="/favicon.ico">'
+          for path in [dest/'index.html',dest/'en.html']+[dest/parent/d/'index.html' for parent in ['','en'] for d in dirs]:
+              source=path.read_text(encoding='utf-8')
+              assert not re.search(r'<link[^>]*rel="(?:shortcut )?icon"',source)
+              source=source.replace('</head>',icons+'</head>',1)
+              if path.parent==dest:
+                  def enrich(m):
+                      obj=json.loads(m[2])
+                      for item in obj.get('@graph',[]):
+                          if item.get('@type')=='WebSite':
+                              item['name']='Ковалев.Делает'
+                              item['alternateName']='Kovalev.Delaet'
+                              item['inLanguage']='en' if path.name=='en.html' else 'ru'
+                          if item.get('@type')=='Organization':
+                              item['logo']={'@type':'ImageObject','url':site+'favicon.png','width':160,'height':160}
+                      return m[1]+json.dumps(obj,ensure_ascii=False,separators=(',',':'))+m[3]
+                  source=re.sub(r'(<script[^>]*type="application/ld\+json"[^>]*>)(.*?)(</script>)',enrich,source,flags=re.S)
+              path.write_text(source,encoding='utf-8')
+          print('FAVICON_OK: original 160x160, 14 pages, WebSite and Organization updated')
           print('REBUILT 12 pages, exact shared contact/footer/dialogs')
           PY
+          python3 -m pip install --quiet Pillow
           python3 /tmp/kd-rebuild.py
           git -C /tmp/kd-v72 diff --stat
       - name: Compare live design and corrected preview in Chromium
@@ -155,6 +184,7 @@ jobs:
           const routes=['web','presentations','analytics','crm','system','sales'].flatMap(s=>[[s+'-ru','/'+s+'/',false],[s+'-en','/en/'+s+'/',true]]);
           const selectors=['header','header .wrap','header .brand','header .brand-logo','header #site-nav','header .header-contact','.language-switch','#contact .cta','#contact .cta-actions','#contact .contact-action','#contact .contact-brief','footer','#modal','#callback'];
           const props=['display','fontSize','fontFamily','fontWeight','color','backgroundColor','backgroundImage','borderTopWidth','borderTopColor','borderRadius','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','boxShadow','lineHeight'];
+          async function captureContact(page,path){const locator=page.locator('#contact');await locator.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await page.waitForTimeout(100);const bounds=await locator.boundingBox();if(!bounds)throw Error('Missing contact bounds');const pos=await page.evaluate(()=>({x:scrollX,y:scrollY}));await page.screenshot({path,type:'jpeg',quality:85,animations:'disabled',clip:{x:Math.max(0,bounds.x+pos.x),y:Math.max(0,bounds.y+pos.y),width:bounds.width,height:bounds.height},captureBeyondViewport:true});}
           async function style(page){return page.evaluate(({selectors,props})=>Object.fromEntries(selectors.map(s=>{const el=document.querySelector(s);if(!el)throw Error('Missing '+s);const c=getComputedStyle(el);return [s,Object.fromEntries(props.map(p=>[p,c[p]]))]})),{selectors,props})}
           async function goto(page,url){const r=await page.goto(url,{waitUntil:'domcontentloaded',timeout:15000});if(!r.ok())throw Error('HTTP '+r.status());await page.waitForTimeout(150);const privacy=page.locator('#privacyDismiss');if(await privacy.isVisible())await privacy.click();await page.evaluate(async()=>{for(const i of document.images)i.loading='eager';await Promise.allSettled(Array.from(document.images).map(i=>i.decode()))});}
           (async()=>{
@@ -191,9 +221,9 @@ jobs:
                 if(device!=='compact'){
                   await b.screenshot({path:'screenshots-seo-v72/'+name+'-'+device+'.jpg',type:'jpeg',quality:85,fullPage:true,animations:'disabled'});
                   if(name==='web-ru'||name==='web-en'){
-                    await a.locator('#contact').scrollIntoViewIfNeeded();await b.locator('#contact').scrollIntoViewIfNeeded();await a.waitForTimeout(200);await b.waitForTimeout(200);
-                    await a.locator('#contact').screenshot({path:'screenshots-seo-v72/'+name+'-'+device+'-reference-contact.jpg',type:'jpeg',quality:85});
-                    await b.locator('#contact').screenshot({path:'screenshots-seo-v72/'+name+'-'+device+'-corrected-contact.jpg',type:'jpeg',quality:85});
+                    
+                    await captureContact(a,'screenshots-seo-v72/'+name+'-'+device+'-reference-contact.jpg');
+                    await captureContact(b,'screenshots-seo-v72/'+name+'-'+device+'-corrected-contact.jpg');
                   }
                 }
                 count++;console.log('PARITY_PASS '+JSON.stringify({name,device,styleProperties:selectors.length*props.length,overflow:info.overflow,broken:info.broken,faq:info.faq,yandex:y,jsErrors:errors.length}));
@@ -210,8 +240,8 @@ jobs:
           set -euo pipefail
           git -C /tmp/kd-v72 config user.name "github-actions[bot]"
           git -C /tmp/kd-v72 config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C /tmp/kd-v72 add service.css service-shell.css web/index.html presentations/index.html analytics/index.html crm/index.html system/index.html sales/index.html en/web/index.html en/presentations/index.html en/analytics/index.html en/crm/index.html en/system/index.html en/sales/index.html
-          git -C /tmp/kd-v72 commit -m "SEO 7.2: inherit approved header, contact block, dialogs and footer"
+          git -C /tmp/kd-v72 add favicon.png favicon.ico index.html en.html service.css service-shell.css web/index.html presentations/index.html analytics/index.html crm/index.html system/index.html sales/index.html en/web/index.html en/presentations/index.html en/analytics/index.html en/crm/index.html en/system/index.html en/sales/index.html
+          git -C /tmp/kd-v72 commit -m "SEO 7.2: approved design components and original favicon"
           git -C /tmp/kd-v72 push origin HEAD:seo-v7.2-international-preview
       - name: Save review screenshots in QA branch only
         run: |
