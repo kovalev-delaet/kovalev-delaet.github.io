@@ -18,23 +18,23 @@ header .service-menu-links a span:last-child{color:var(--gold);flex:none}
 .svc-content .diagnostic-cta .btn[data-service-contact],
 .docs-content .docs-file[download] {
   box-sizing:border-box;min-height:48px;max-width:100%;
-  padding:12px 20px;gap:10px;border:1px solid #e8c180;border-radius:10px;
-  background:linear-gradient(130deg,#ffe3a2,#dca14c);color:#17120c;
-  font-size:15px;font-weight:700;line-height:1.35;
+  padding:12px 20px;gap:10px;border:1px solid #e4b46a;border-radius:999px;
+  background:transparent;color:var(--gold);
+  font-size:15px;font-weight:600;line-height:1.35;
   white-space:normal;overflow-wrap:anywhere;text-decoration:none;
-  box-shadow:0 0 24px #dca14c29;transition:box-shadow .25s,transform .25s,background .25s;
+  box-shadow:none;text-shadow:none;transition:background .22s,color .22s,box-shadow .22s;
 }
 .hero .actions .hero-primary-actions .hero-project-action:is(:hover,:focus-visible),
 .svc-content .svc-actions .hero-project-action:is(:hover,:focus-visible),
 .svc-content .svc-actions .service-brief-download:is(:hover,:focus-visible),
 .svc-content .diagnostic-cta .btn[data-service-contact]:is(:hover,:focus-visible),
 .docs-content .docs-file[download]:is(:hover,:focus-visible) {
-  background:linear-gradient(130deg,#fff0bf,#e4ad59);color:#17120c;
-  border-color:#ffe3a2;box-shadow:0 4px 22px #e4b46a40;transform:none;
+  background:#e4b46a12;color:#ffe3a2;
+  border-color:#e4b46a;box-shadow:0 0 12px #e4b46a25;transform:none;
 }
 .docs-content .docs-file[download] > svg {color:currentColor;}
-.docs-content .docs-file[download] strong {font-size:15px;font-weight:700;}
-.docs-content .docs-file[download] small {color:#48341c;font-size:12px;font-weight:400;}
+.docs-content .docs-file[download] strong {font-size:15px;font-weight:600;}
+.docs-content .docs-file[download] small {color:#b9b9ba;font-size:12px;font-weight:400;}
 .docs-content .docs-file[download]:focus-visible {outline:2px solid #ffe3a2;outline-offset:3px;}
 @media(max-width:680px){
   .hero .actions .hero-primary-actions {width:100%;}
@@ -44,3 +44,11 @@ header .service-menu-links a span:last-child{color:var(--gold);flex:none}
   .svc-content .diagnostic-cta .btn[data-service-contact] {width:100%;min-height:48px;padding:12px 15px;font-size:14px;}
   .docs-content .docs-file[download] {min-height:48px;padding:12px 15px;}
 }
+
+/* Keep the same light outline on contact actions, including the feedback dialog. */
+#contact .cta-actions .contact-action, #modal .modal-contact-action, #callback #callbackYandexLink, #callback form button[type=submit] {border:1px solid #e4b46a;border-radius:999px;background:transparent;color:var(--gold);font-weight:600;box-shadow:none;text-shadow:none;}
+#contact .cta-actions .contact-action:is(:hover,:focus-visible), #modal .modal-contact-action:is(:hover,:focus-visible), #callback #callbackYandexLink:is(:hover,:focus-visible), #callback form button[type=submit]:is(:hover,:focus-visible) {background:#e4b46a12;color:#ffe3a2;box-shadow:0 0 12px #e4b46a25;transform:none;}
+.svc-content .service-brief-download::after,#callback #callbackYandexLink::after,#callback form button[type=submit]::after{display:none;}
+.docs-content .docs-file[download]>svg{width:24px;height:24px;}
+.docs-content .docs-file[download]>svg:last-child{width:18px;height:18px;}
+@media(prefers-reduced-motion:reduce){.hero .actions .hero-primary-actions .hero-project-action,.svc-content .svc-actions .hero-project-action,.svc-content .svc-actions .service-brief-download,.svc-content .diagnostic-cta .btn[data-service-contact],.docs-content .docs-file[download]{transition:none;}}
