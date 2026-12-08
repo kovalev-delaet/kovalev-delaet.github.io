@@ -11,7 +11,7 @@
 .svc-content .note{font-size:13px;color:var(--muted);max-width:720px}
 .svc-content .international-note{margin-top:10px}
 .svc-content .svc-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 0}
-.svc-content .svc-actions .hero-project-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:44px;padding:10px 24px;border:1px solid #e4b46a;border-radius:999px;background:transparent;color:var(--gold);font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap;box-shadow:none}
+.svc-content .svc-actions .hero-project-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:44px;padding:10px 24px;border:1px solid #e4b46a;border-radius:999px;background:transparent;color:var(--gold);font-size:15px;font-weight:600;line-height:1.3;white-space:normal;max-width:100%;text-align:center;overflow-wrap:anywhere;box-shadow:none}
 .svc-content .svc-actions .hero-project-action:hover,.svc-content .svc-actions .hero-project-action:focus-visible{background:#e4b46a12;color:#ffe3a2;box-shadow:0 0 12px #e4b46a25;transform:none}
 .svc-content .svc-actions .service-jump{display:block;width:auto;align-self:center;text-align:center;color:#b9b9b9;font-size:13px;padding:3px 0}
 .svc-content .visual{min-width:0;border:1px solid #bba47c50;border-radius:20px;background:linear-gradient(145deg,#28221a,#101114);padding:16px;overflow:hidden}
@@ -39,3 +39,5 @@
 .svc-content #contact{padding-top:10px}
 @media(max-width:850px){.svc-content .hero-grid{grid-template-columns:minmax(0,1fr);gap:18px}.svc-content .visual{max-width:650px}.svc-content .visual img{max-height:240px}.svc-content .svc-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){.svc-content .svc-hero>.wrap{padding-block:16px 24px}.svc-content h1{font-size:clamp(28px,8vw,36px)}.svc-content .grid,.svc-content .svc-proof{grid-template-columns:minmax(0,1fr)}.svc-content .svc-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.svc-content .tile{padding:14px}.svc-content .scenario{padding:20px}.svc-content .svc-actions{justify-content:center;gap:10px}.svc-content .svc-actions .hero-project-action{min-height:40px;padding:9px 20px;font-size:14px}.svc-content .visual{padding:12px}.svc-content .pay-promise{max-width:100%}}
+
+.svc-content .diagnostic-cta{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.svc-content .diagnostic-cta .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}.svc-content .diagnostic-cta .brief-link{font-size:14px}.svc-content .diagnostic-intro{margin-top:12px}.svc-content .diagnostic-result{margin-top:18px}.svc-content .diagnostic-result h3{margin-bottom:6px}
