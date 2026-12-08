@@ -1,0 +1,89 @@
+name: Documents v1 — visual and functional audit
+on:
+  push:
+    branches: [qa-seo-v71-2026-12-08]
+    paths: ['.github/workflows/documents-v1-check.yml']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Static and browser verification
+        run: |
+          set -euo pipefail
+          git fetch origin main documents-v1-preview
+          test "$(git rev-parse origin/main)" = "763980a4c7211acaa0847f6f8ca6326b6ac911a7"
+          test "$(git rev-parse origin/documents-v1-preview)" = "594d21ace1b04d3b02eebc8c4c997b150ba77299"
+          git worktree add --detach /tmp/kd-docs origin/documents-v1-preview
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET,zipfile
+          root=Path('/tmp/kd-docs')
+          ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          urls=[x.text for x in ET.parse(root/'sitemap.xml').findall('s:url/s:loc',ns)]
+          assert len(urls)==len(set(urls))==16
+          assert all('https://kovalev-delaet.github.io/'+r in urls for r in ['documents/','en/documents/'])
+          assert (root/'Kovalev_Delaet_2.0.pdf').read_bytes().startswith(b'%PDF')
+          for f in (root/'briefs').glob('*.xlsx'):
+              with zipfile.ZipFile(f) as z: assert z.testzip() is None
+          assert len(list((root/'briefs').glob('*.xlsx')))==12
+          PY
+          mkdir -p /tmp/kd-doc-qa screenshots-documents-v1
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/kd-docs >/tmp/kd-doc-http.log 2>&1 &
+          npm install --prefix /tmp/kd-doc-qa --ignore-scripts --no-audit --no-fund playwright@1.55.0
+          cat >/tmp/kd-doc-qa/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const origin='http://127.0.0.1:8765';
+          const slugs=['web','presentations','analytics','crm','system','sales','documents'];
+          const routes=[['ru','/'],['en','/en.html'],...slugs.flatMap(s=>[['ru','/'+s+'/'],['en','/en/'+s+'/']])];
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+            let count=0;
+            for(const w of [320,390,1051,1440]){
+              const context=await browser.newContext({viewport:{width:w,height:900},reducedMotion:'reduce'});
+              await context.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());
+              const p=await context.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+              for(const [l,route] of routes){
+                errors.length=0;
+                const r=await p.goto(origin+route,{waitUntil:'domcontentloaded'});
+                if(!r.ok())throw Error('HTTP '+route);
+                if(await p.locator('#privacyDismiss').isVisible())await p.locator('#privacyDismiss').click();
+                const d=await p.evaluate(()=>({nav:[...document.querySelectorAll('#site-nav > a')].map(a=>({href:a.getAttribute('href'),w:a.getBoundingClientRect().width,x:a.getBoundingClientRect().x,right:a.getBoundingClientRect().right,y:a.getBoundingClientRect().y})),overflow:document.documentElement.scrollWidth-innerWidth,h1:document.querySelectorAll('h1').length,header:document.querySelector('header').getBoundingClientRect().height}));
+                const target=l==='ru'?'/documents/':'/en/documents/';
+                if(d.nav.length!==6||d.nav[4].href!==target||d.nav[5].href!=='#contact'||d.overflow>1||d.h1!==1||d.nav.some(x=>x.x<0||x.right> w+1)||errors.length)throw Error(JSON.stringify({w,route,d,errors}));
+                if(route===target){
+                  if(await p.locator('link[rel="canonical"]').getAttribute('href')!=='https://kovalev-delaet.github.io'+route)throw Error('Canonical');
+                  if(await p.locator('.language-switch a[lang="'+(l==='ru'?'en':'ru')+'"]').getAttribute('href')!==(l==='ru'?'/en/documents/':'/documents/'))throw Error('Language');
+                  const cards=p.locator('.docs-file');if(await cards.count()!==11)throw Error('Document count');
+                  const links=await cards.evaluateAll(a=>a.map(x=>x.getAttribute('href')));
+                  const expected=['/Kovalev_Delaet_2.0.pdf',...slugs.slice(0,6).map(s=>'/briefs/'+s+'-'+l+'.xlsx'),...(l==='ru'?['/requisites.html','/privacy.html']:['/en-requisites.html','/en-privacy.html']),'/privacy-callback.html','/consent.html'];
+                  if(JSON.stringify(links)!==JSON.stringify(expected))throw Error('Links '+JSON.stringify(links));
+                  for(const u of links){const res=await p.request.get(origin+u);if(!res.ok())throw Error('Document HTTP '+u)}
+                  if(w===390||w===1440){
+                    for(let i=0;i<7;i++){const pending=p.waitForEvent('download');await cards.nth(i).click();const dl=await pending;if(await dl.failure())throw Error('Download '+i)}
+                    await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:'screenshots-documents-v1/documents-'+l+'-'+w+'.jpg',type:'jpeg',quality:90,fullPage:true,animations:'disabled'});
+                  }
+                  await p.locator('header [data-contact]').click();if(!await p.locator('#modal').evaluate(d=>d.open))throw Error('Contact modal');
+                  if(await p.locator('#serviceBriefDownload').getAttribute('href')!==target+'#briefs')throw Error('Generic brief route');
+                  await p.locator('#fromBrief').click();if(!await p.locator('#callback').evaluate(d=>d.open)||await p.locator('#cbService').evaluate(x=>x.selectedIndex)!==0)throw Error('Callback');
+                  await p.locator('#callback .close').click();
+                }
+                if(errors.length)throw Error('JS '+errors.join(';'));
+                count++;console.log('DOCS_PASS',w,l,route,d.header);
+              }
+              await context.close();
+            }
+            await browser.close();console.log('DOCS_TOTAL',count);if(count!==64)throw Error('Wrong count');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/kd-doc-qa/check.cjs
+      - name: Save review screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots-documents-v1
+          git commit -m "Save documents section review screenshots"
+          git push origin HEAD:qa-seo-v71-2026-12-08
