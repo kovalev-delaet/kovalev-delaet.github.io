@@ -1,0 +1,64 @@
+name: SEO 7.1 screenshot gallery
+on:
+  push:
+    branches: [qa-seo-v71-2026-12-08]
+    paths: ['.github/workflows/seo-v71-screenshots.yml']
+permissions:
+  contents: write
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: qa-seo-v71-2026-12-08
+          fetch-depth: 0
+      - name: Capture actual preview without deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/kd-site /tmp/kd-shot screenshots-seo-v71
+          git archive 82f7bc190322b303986c90cc6abcb6029ac72bfe | tar -x -C /tmp/kd-site
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/kd-site >/tmp/kd-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          npm install --prefix /tmp/kd-shot --ignore-scripts --no-audit --no-fund playwright@1.55.0
+          cat >/tmp/kd-shot/capture.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const origin='http://127.0.0.1:8765';
+          const routes=[['home-ru','/'],['home-en','/en.html'],...['web','presentations','analytics','crm','system','sales'].flatMap(s=>[[s+'-ru','/'+s+'/'],[s+'-en','/en/'+s+'/']])];
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+            for(const [device,w,h] of [['desktop',1440,900],['mobile',390,844]]){
+              const context=await browser.newContext({viewport:{width:w,height:h},reducedMotion:'reduce',deviceScaleFactor:1});
+              await context.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());
+              const page=await context.newPage();
+              for(const [name,path] of routes){
+                const res=await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:15000});
+                if(!res.ok())throw Error('HTTP '+res.status()+' '+path);
+                await page.waitForTimeout(300);
+                await page.evaluate(async()=>{for(const img of document.images)img.loading='eager';await Promise.allSettled(Array.from(document.images).map(i=>i.decode()));});
+                await page.evaluate(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,35))}window.scrollTo(0,0)});
+                await page.waitForTimeout(200);
+                await page.screenshot({path:'screenshots-seo-v71/'+name+'-'+device+'.jpg',type:'jpeg',quality:85,fullPage:true,animations:'disabled'});
+                console.log('CAPTURED '+name+' '+device);
+              }
+              await context.close();
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/kd-shot/capture.cjs
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('screenshots-seo-v71')
+          assert len(list(p.glob('*.jpg')))==28
+          (p/'README.md').write_text('# SEO 7.1 — реальные снимки браузера\n\nТестовая версия 82f7bc1. Без развёртывания.\n\n'+ '\n'.join(f'- [{x.stem}]({x.name})' for x in sorted(p.glob('*.jpg')))+'\n',encoding='utf-8')
+          PY
+      - name: Save review images only to QA branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots-seo-v71
+          git commit -m "Save 28 actual browser screenshots for review"
+          git push origin HEAD:qa-seo-v71-2026-12-08
