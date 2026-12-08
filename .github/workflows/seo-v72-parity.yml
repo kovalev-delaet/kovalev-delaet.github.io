@@ -184,7 +184,7 @@ jobs:
           const routes=['web','presentations','analytics','crm','system','sales'].flatMap(s=>[[s+'-ru','/'+s+'/',false],[s+'-en','/en/'+s+'/',true]]);
           const selectors=['header','header .wrap','header .brand','header .brand-logo','header #site-nav','header .header-contact','.language-switch','#contact .cta','#contact .cta-actions','#contact .contact-action','#contact .contact-brief','footer','#modal','#callback'];
           const props=['display','fontSize','fontFamily','fontWeight','color','backgroundColor','backgroundImage','borderTopWidth','borderTopColor','borderRadius','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','boxShadow','lineHeight'];
-          async function captureContact(page,path){const locator=page.locator('#contact');await locator.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await page.waitForTimeout(100);const bounds=await locator.boundingBox();if(!bounds)throw Error('Missing contact bounds');const pos=await page.evaluate(()=>({x:scrollX,y:scrollY}));await page.screenshot({path,type:'jpeg',quality:85,animations:'disabled',clip:{x:Math.max(0,bounds.x+pos.x),y:Math.max(0,bounds.y+pos.y),width:bounds.width,height:bounds.height},captureBeyondViewport:true});}
+          async function captureContact(page,path){await page.locator('#contact').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await page.waitForTimeout(150);await page.screenshot({path,type:'jpeg',quality:85,animations:'disabled'});}
           async function style(page){return page.evaluate(({selectors,props})=>Object.fromEntries(selectors.map(s=>{const el=document.querySelector(s);if(!el)throw Error('Missing '+s);const c=getComputedStyle(el);return [s,Object.fromEntries(props.map(p=>[p,c[p]]))]})),{selectors,props})}
           async function goto(page,url){const r=await page.goto(url,{waitUntil:'domcontentloaded',timeout:15000});if(!r.ok())throw Error('HTTP '+r.status());await page.waitForTimeout(150);const privacy=page.locator('#privacyDismiss');if(await privacy.isVisible())await privacy.click();await page.evaluate(async()=>{for(const i of document.images)i.loading='eager';await Promise.allSettled(Array.from(document.images).map(i=>i.decode()))});}
           (async()=>{
@@ -194,10 +194,10 @@ jobs:
               const context=await browser.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});
               await context.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith(live+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());
               const ref=context.newPage(), test=context.newPage();const a=await ref,b=await test;
-              const errors=[];b.on('pageerror',e=>errors.push(String(e)));
+              const errors=[];b.on('pageerror',e=>errors.push(String(e))); const references=new Map();
               for(const [name,path,en] of routes){
-                await goto(a,live+(en?'/en.html':'/'));const expected=await style(a);
-                const refInfo=await a.evaluate(()=>({logo:getComputedStyle(document.querySelector('header .brand'),'::before').content,after:getComputedStyle(document.querySelector('header .brand'),'::after').content,nav:[...document.querySelectorAll('#site-nav>a')].map(e=>e.textContent.trim()),contact:document.querySelector('#contact').innerText,footer:document.querySelector('footer').innerText}));
+                if(!references.has(en)){await goto(a,live+(en?'/en.html':'/'));references.set(en,{expected:await style(a),refInfo:await a.evaluate(()=>({logo:getComputedStyle(document.querySelector('header .brand'),'::before').content,after:getComputedStyle(document.querySelector('header .brand'),'::after').content,nav:[...document.querySelectorAll('#site-nav>a')].map(e=>e.textContent.trim()),contact:document.querySelector('#contact').innerText,footer:document.querySelector('footer').innerText}))});}const {expected,refInfo}=references.get(en);
+
                 errors.length=0;await goto(b,origin+path);
                 const actual=await style(b);const diff=[];
                 for(const s of selectors)for(const p of props)if(expected[s][p]!==actual[s][p])diff.push([s,p,expected[s][p],actual[s][p]]);
@@ -222,7 +222,7 @@ jobs:
                   await b.screenshot({path:'screenshots-seo-v72/'+name+'-'+device+'.jpg',type:'jpeg',quality:85,fullPage:true,animations:'disabled'});
                   if(name==='web-ru'||name==='web-en'){
                     
-                    await captureContact(a,'screenshots-seo-v72/'+name+'-'+device+'-reference-contact.jpg');
+                    await goto(a,live+(en?'/en.html':'/'));await captureContact(a,'screenshots-seo-v72/'+name+'-'+device+'-reference-contact.jpg');
                     await captureContact(b,'screenshots-seo-v72/'+name+'-'+device+'-corrected-contact.jpg');
                   }
                 }
