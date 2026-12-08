@@ -1,0 +1,20 @@
+/* Shared premium motion for internal service and document pages. */
+@media (prefers-reduced-motion:no-preference){
+ .kd-motion-pending{opacity:0;transform:translateY(15px)}
+ .kd-motion-pending:focus-within,.kd-motion-pending:target{opacity:1;transform:none}
+ .kd-motion-entered{animation:kdInternalRise .68s cubic-bezier(.2,.8,.2,1) var(--kd-motion-delay,0ms) backwards}
+ .kd-motion-visual.kd-motion-pending{transform:translateY(10px) scale(.985)}
+ .kd-motion-visual.kd-motion-entered{animation-name:kdInternalVisual;animation-duration:.9s}
+ .svc-content .svc-price.kd-motion-entered{animation-duration:.8s}
+ @keyframes kdInternalRise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+ @keyframes kdInternalVisual{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+ .svc-content .tile,.svc-content .scenario,.svc-content .faq details,.svc-content .related a,.docs-content .docs-file,.svc-content .visual{transition:border-color .26s,box-shadow .26s,background-color .26s}
+ @media (hover:hover) and (pointer:fine){
+  .svc-content .tile:hover,.svc-content .faq details:hover,.svc-content .visual:hover{border-color:#e4b46a92;box-shadow:0 6px 22px #e4b46a12}
+  .svc-content .related a:hover{box-shadow:0 0 12px #e4b46a18}
+  .svc-content .scenario:hover{border-color:#e4b46a70;box-shadow:0 6px 22px #e4b46a0c}
+ }
+}
+@media (prefers-reduced-motion:reduce),print{
+ .kd-motion-pending,.kd-motion-entered{opacity:1!important;transform:none!important;animation:none!important}
+}
