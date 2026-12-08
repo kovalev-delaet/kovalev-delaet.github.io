@@ -180,3 +180,7 @@ html[lang="en"] .hero .proof .proof-system strong{font-size:clamp(16px,2vw,25px)
 html[lang="en"] .hero .proof .proof-system{white-space:normal}
 html[lang="en"] .hero .proof .proof-system span{white-space:normal}
 html[lang="en"] .hero .actions .hero-primary-actions .hero-presentation-action{white-space:normal}
+
+/* Documents navigation: six evenly spaced mobile items. */
+@media(max-width:1050px){header #site-nav{grid-template-columns:repeat(6,minmax(0,1fr))}header #site-nav a{min-width:0;font-size:clamp(9px,2.4vw,12px)}header #site-nav a span{max-width:100%;overflow-wrap:anywhere;white-space:normal}}@media(max-width:330px){header #site-nav a{font-size:9px}}
+header #site-nav a[data-documents-nav][aria-current="page"]{color:var(--gold)}

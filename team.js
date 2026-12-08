@@ -16,6 +16,6 @@
  span.textContent=label;
  if(solo&&!en){span.style.fontSize='.85em';span.style.whiteSpace='normal';span.style.overflowWrap='anywhere'}
  link.append(span);
- nav.insertBefore(link,contactLink);
+ nav.insertBefore(link,nav.querySelector('[data-documents-nav]')||contactLink);
  details.remove();
 })(document,en,solo);})();
