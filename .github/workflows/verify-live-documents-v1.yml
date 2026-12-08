@@ -1,0 +1,50 @@
+name: Documents v1 — verify public deployment
+on:
+  push:
+    branches: [qa-seo-v71-2026-12-08]
+    paths: ['.github/workflows/verify-live-documents-v1.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Compare public files with approved release
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "594d21ace1b04d3b02eebc8c4c997b150ba77299"
+          git worktree add --detach /tmp/kd-live-expected origin/main
+          python3 - <<'PY'
+          import urllib.request, concurrent.futures, time, hashlib
+          from pathlib import Path
+          base='https://kovalev-delaet.github.io/'
+          root=Path('/tmp/kd-live-expected')
+          slugs=['web','presentations','analytics','crm','system','sales']
+          routes=['','en.html']+[p+s+'/' for s in slugs for p in ['','en/']]
+          routes+=['briefs/'+s+'-'+l+'.xlsx' for s in slugs for l in ['ru','en']]
+          routes+=['documents/','en/documents/','documents.css','Kovalev_Delaet_2.0.pdf','requisites.html','en-requisites.html','privacy.html','en-privacy.html','privacy-callback.html','consent.html','sitemap.xml','robots.txt','favicon.png','favicon.ico','service.css','service-shell.css','team.js']
+          def get(route):
+              try:
+                  local=root/(route+'index.html' if not route or route.endswith('/') else route)
+                  want=local.read_bytes()
+                  req=urllib.request.Request(base+route+'?release=594d21a',headers={'User-Agent':'Kovalev-release-verification/1.0','Cache-Control':'no-cache'})
+                  with urllib.request.urlopen(req,timeout=12) as res:
+                      body=res.read()
+                      status=res.status
+                      mime=res.headers.get('Content-Type','')
+                  same=body==want
+                  return route,status,same,len(body),mime
+              except Exception as e:
+                  return route,0,False,0,str(e)
+          for attempt in range(6):
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex: results=list(ex.map(get,routes))
+              for r in results: print('LIVE_PASS' if r[1]==200 and r[2] else 'LIVE_PENDING',*r,flush=True)
+              count=sum(r[1]==200 and r[2] for r in results)
+              print('LIVE_TOTAL',count,'/',len(routes),flush=True)
+              if count==len(routes): break
+              if attempt<5: time.sleep(10)
+          assert count==len(routes), 'Public deployment not yet verified byte-for-byte'
+          PY
