@@ -20,6 +20,10 @@
    if(el.matches('.visual'))el.classList.add('kd-motion-visual');
    el.classList.add('kd-motion-pending');ob.observe(el);
   }
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+   const cards=main.querySelectorAll('.tile,.scenario,.faq details,.related a,.visual,.pay-promise,.docs-file');
+   for(const card of cards)card.addEventListener('pointermove',e=>{const box=card.getBoundingClientRect();if(!box.width||!box.height)return;card.style.setProperty('--kd-mx',((e.clientX-box.left)/box.width*100)+'%');card.style.setProperty('--kd-my',((e.clientY-box.top)/box.height*100)+'%')},{passive:true});
+  }
   document.addEventListener('focusin',e=>{const el=e.target.closest('.kd-motion-pending');if(el)reveal(el,true)});
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   reduced.addEventListener?.('change',e=>{if(e.matches){for(const el of elements)reveal(el,true);ob.disconnect()}});

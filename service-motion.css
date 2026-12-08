@@ -18,3 +18,35 @@
 @media (prefers-reduced-motion:reduce),print{
  .kd-motion-pending,.kd-motion-entered{opacity:1!important;transform:none!important;animation:none!important}
 }
+
+/* Gold reflection: same cursor-following glow as the homepage, plus a single entrance sweep. */
+@media (prefers-reduced-motion:no-preference){
+ :is(.svc-content .tile,.svc-content .scenario,.svc-content .faq details,.svc-content .related a,.svc-content .visual,.svc-content .pay-promise,.docs-content .docs-file){position:relative;isolation:isolate}
+ :is(.svc-content .tile,.svc-content .scenario,.svc-content .faq details,.svc-content .related a,.svc-content .visual,.svc-content .pay-promise,.docs-content .docs-file)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(112deg,transparent 36%,#e4b46a0a 46%,#ffe8b52b 50%,#e4b46a12 54%,transparent 64%);
+  background-size:320% 100%;background-position:100% 0;opacity:0;z-index:1;
+ }
+ :is(.svc-content .tile,.svc-content .scenario,.svc-content .faq details,.svc-content .related a,.svc-content .visual,.svc-content .pay-promise,.docs-content .docs-file).kd-motion-entered::before{
+  animation:kdGoldSweep 1.35s cubic-bezier(.2,.65,.3,1) calc(var(--kd-motion-delay,0ms) + .25s) both;
+ }
+ @keyframes kdGoldSweep{
+  0%{background-position:100% 0;opacity:0}
+  16%{opacity:.85}
+  80%{opacity:.85}
+  100%{background-position:0% 0;opacity:0}
+ }
+ :is(.svc-content .tile,.svc-content .scenario,.svc-content .faq details,.svc-content .related a,.svc-content .visual,.svc-content .pay-promise,.docs-content .docs-file)::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(ellipse at var(--kd-mx,50%) var(--kd-my,50%),#e4b46a23,transparent 68%);
+  opacity:0;transition:opacity .35s;z-index:1
+ }
+ @media(hover:hover) and (pointer:fine){
+  :is(.svc-content .tile,.svc-content .scenario,.svc-content .faq details,.svc-content .related a,.svc-content .visual,.svc-content .pay-promise,.docs-content .docs-file):is(:hover,:focus-visible)::after{opacity:1}
+  :is(.svc-content .tile,.svc-content .scenario,.svc-content .faq details,.svc-content .related a,.svc-content .visual,.svc-content .pay-promise,.docs-content .docs-file):hover{border-color:#e4b46ab0;box-shadow:0 6px 24px #e4b46a18}
+ }
+ .svc-content .tile:not(.svc-steps .tile){background:radial-gradient(ellipse at 12% 0%,#e4b46a08,transparent 58%),linear-gradient(135deg,#242527,#101113 78%)}
+ .svc-content .svc-steps .tile,.svc-content .faq details{background:radial-gradient(ellipse at 12% 0%,#e4b46a08,transparent 58%),#19191b}
+ :is(.svc-content,.docs-content) .section-title.kd-motion-entered::after{animation:kdTitleGlow 2s ease-in-out .5s 2 alternate}
+ @keyframes kdTitleGlow{from{box-shadow:0 0 0 #e4b46a00;opacity:.85}to{box-shadow:0 0 11px #e4b46a45;opacity:1}}
+}
