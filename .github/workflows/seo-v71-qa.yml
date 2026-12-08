@@ -1,0 +1,70 @@
+name: SEO 7.1 browser QA (isolated)
+on:
+  push:
+    branches: [qa-seo-v71-2026-12-08]
+    paths: ['.github/workflows/seo-v71-qa.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install browser test dependency
+        run: npm install --prefix /tmp/seo-qa --ignore-scripts --no-audit --no-fund playwright@1.55.0
+      - name: Test local copy only
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/seo-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          cat >/tmp/seo-qa/check.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const origin='http://127.0.0.1:8765';
+            const routes=['/','/en.html',...['web','presentations','analytics','crm','system','sales'].flatMap(s=>['/'+s+'/','/en/'+s+'/'])];
+            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+            let failures=0;
+            for(const [w,h] of [[1440,900],[390,844],[320,720]]){
+              const context=await browser.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});
+              await context.route('**/*',route=>route.request().url().startsWith(origin+'/')||route.request().url().startsWith('data:')?route.continue():route.abort());
+              const page=await context.newPage();
+              for(const path of routes){
+                try{
+                  const bad=new Set(), errors=[];
+                  const listener=res=>{if(res.url().startsWith(origin)&&res.status()>=400)bad.add(res.status()+' '+res.url().slice(origin.length));};
+                  const onError=e=>errors.push(String(e).slice(0,200));
+                  page.on('response',listener);page.on('pageerror',onError);
+                  const res=await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:12000});
+                  await page.waitForTimeout(300);
+                  const info=await page.evaluate(()=>({h1:document.querySelectorAll('h1').length,overflow:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth,brokenImages:Array.from(document.images).filter(i=>i.complete&&i.naturalWidth===0).length,links:Array.from(document.querySelectorAll('a[href]')).map(a=>a.getAttribute('href'))}));
+                  const isHome=path==='/'||path==='/en.html';
+                  let interactions=true;
+                  if(!isHome){
+                    const faq=page.locator('details').first(); await faq.locator('summary').click({timeout:3000});interactions=await faq.evaluate(x=>x.open);
+                    await faq.locator('summary').click({timeout:3000});
+                    const lang=page.locator('a.language');const href=await lang.getAttribute('href');const rr=await page.request.get(origin+href);interactions=interactions&&rr.ok();
+                  }else{
+                    const links=page.locator('.seo-service-links a'); interactions=await links.count()===6;
+                    for(const a of await links.all()){const href=await a.getAttribute('href');const rr=await page.request.get(origin+href);interactions=interactions&&rr.ok();}
+                  }
+                  const ok=res.ok()&&info.h1===1&&info.overflow<=1&&info.brokenImages===0&&bad.size===0&&errors.length===0&&interactions;
+                  if(!ok)failures++;
+                  console.log('QA_RESULT '+JSON.stringify({w,path,status:res.status(),overflow:info.overflow,brokenImages:info.brokenImages,h1:info.h1,interactions,localErrors:[...bad],jsErrors:errors,ok}));
+                  if(w!==320&&(path==='/web/'||path==='/en/web/')){
+                    await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(150);
+                    const jpg=await page.screenshot({type:'jpeg',quality:45,animations:'disabled'});
+                    const data=jpg.toString('base64'); const key=w+'-'+(path.startsWith('/en/')?'en':'ru');
+                    for(let j=0;j<data.length;j+=3500) console.log('QA_IMAGE '+key+' '+String(j/3500).padStart(4,'0')+' '+data.slice(j,j+3500));
+                  }
+                  page.off('response',listener);page.off('pageerror',onError);
+                }catch(e){failures++;console.log('QA_ERROR '+JSON.stringify({w,path,error:String(e).slice(0,400)}));}
+              }
+              await context.close();
+            }
+            await browser.close();console.log('QA_TOTAL '+JSON.stringify({tests:routes.length*3,failures}));process.exitCode=failures?1:0;
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/seo-qa/check.cjs
