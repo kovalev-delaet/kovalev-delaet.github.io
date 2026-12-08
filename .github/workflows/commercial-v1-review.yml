@@ -64,7 +64,7 @@ jobs:
                   await b.locator('.service[data-index="0"]').click();
                 }else{
                   const expected='/briefs/'+slugs[index]+'-'+lang+'.xlsx';
-                  for(const sel of ['.svc-actions a[download]','#preliminary-assessment a[download]','#contact .contact-brief']){
+                  for(const sel of ['.svc-actions a[download]','#preliminary-assessment a[download]','#contact .contact-brief[href^="/briefs/"]']){
                     if(await b.locator(sel).getAttribute('href')!==expected)throw Error('Wrong '+sel+' '+name);
                   }
                   await b.locator('.hero-project-action').click();
