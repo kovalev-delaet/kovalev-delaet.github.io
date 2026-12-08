@@ -1,0 +1,95 @@
+name: SEO 7.1 temporary review
+on:
+  push:
+    branches: [qa-seo-v71-2026-12-08]
+    paths: ['.github/workflows/seo-v71-review.yml']
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 82f7bc190322b303986c90cc6abcb6029ac72bfe
+          persist-credentials: false
+      - name: Prepare isolated read-only site
+        shell: bash
+        run: |
+          mkdir -p /tmp/kd-review
+          python3 - <<'PY'
+          import pathlib, subprocess, shutil, re
+          root=pathlib.Path.cwd()
+          target=pathlib.Path('/tmp/kd-review')
+          allowed={'.html','.css','.js','.webp','.png','.jpg','.jpeg','.svg','.ico','.woff','.woff2','.ttf','.pdf','.xlsx','.gif','.avif'}
+          bridge="""<script>
+          document.addEventListener('click',function(e){
+            const a=e.target.closest('a[href]');if(!a)return;
+            const href=a.getAttribute('href')||'';
+            if(/^(https?:|\/\/|tel:|mailto:)/i.test(href)){e.preventDefault();e.stopImmediatePropagation();alert('Preview only / Тестовая версия: внешняя ссылка отключена.');}
+          },true);
+          document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();alert('Preview only / Тестовая версия: отправка отключена.');},true);
+          </script>"""
+          for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'):
+              if not name:continue
+              p=pathlib.Path(name)
+              if any(x.startswith('.') for x in p.parts) or p.suffix.lower() not in allowed:continue
+              if not p.is_file() or p.is_symlink():continue
+              out=target/p
+              out.parent.mkdir(parents=True,exist_ok=True)
+              if p.suffix.lower()=='.html':
+                  s=p.read_text(encoding='utf-8')
+                  s=re.sub(r'<meta\b[^>]*\bname=["\x27]robots["\x27][^>]*>', '',s,flags=re.I)
+                  s=re.sub(r'<head\b[^>]*>',lambda m:m[0]+'<meta name="robots" content="noindex,nofollow,noarchive">'+bridge,s,count=1,flags=re.I)
+                  out.write_text(s,encoding='utf-8')
+              else:shutil.copyfile(p,out)
+          (target/'robots.txt').write_text('User-agent: *\nAllow: /\n',encoding='utf-8')
+          print('PREVIEW_FILES',len(list(target.rglob('*'))))
+          PY
+          cat >/tmp/kd-review-server.py <<'PY'
+          from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+          class Handler(SimpleHTTPRequestHandler):
+              def __init__(self,*args,**kw):super().__init__(*args,directory='/tmp/kd-review',**kw)
+              def list_directory(self,path):
+                  self.send_error(404);return None
+              def end_headers(self):
+                  self.send_header('X-Robots-Tag','noindex, nofollow, noarchive')
+                  self.send_header('Cache-Control','no-store')
+                  self.send_header('Referrer-Policy','no-referrer')
+                  self.send_header('Content-Security-Policy',"default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'")
+                  super().end_headers()
+          ThreadingHTTPServer(('127.0.0.1',8765),Handler).serve_forever()
+          PY
+          nohup python3 /tmp/kd-review-server.py >/tmp/kd-server.log 2>&1 </dev/null &
+      - name: Start temporary tunnel and verify all pages
+        id: tunnel
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /tmp/cloudflared
+          chmod 755 /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://127.0.0.1:8765 --protocol http2 --no-autoupdate >/tmp/kd-tunnel.log 2>&1 </dev/null &
+          url=''
+          for i in $(seq 1 40); do
+            url=$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/kd-tunnel.log | head -1 || true)
+            if [ -n "$url" ] && curl -fsS --max-time 8 "$url/" -o /tmp/kd-check.html && grep -q 'noindex' /tmp/kd-check.html; then break; fi
+            sleep 2
+          done
+          test -n "$url"
+          for route in / /en.html /web/ /presentations/ /analytics/ /crm/ /system/ /sales/ /en/web/ /en/presentations/ /en/analytics/ /en/crm/ /en/system/ /en/sales/; do
+            curl -fsS --retry 1 --max-time 15 -D /tmp/kd-head "$url$route" -o /tmp/kd-check.html
+            grep -qi '^X-Robots-Tag:.*noindex' /tmp/kd-head
+            grep -q 'noindex' /tmp/kd-check.html
+          done
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Verified all 14 pages: $url"
+      - name: Report verified preview address
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_URL: ${{ steps.tunnel.outputs.url }}
+        run: |
+          python3 -c 'import json,os; print(json.dumps({"state":"success","context":"temporary-review","description":"14 routes verified; temporary preview only","target_url":os.environ["PREVIEW_URL"]}))' | curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" -d @- "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" >/dev/null
+      - name: Keep review available briefly
+        run: sleep 900
