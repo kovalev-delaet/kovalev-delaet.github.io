@@ -1,0 +1,84 @@
+name: SEO 7.1 offline preview
+on:
+  push:
+    branches: [qa-seo-v71-2026-12-08]
+    paths: ['.github/workflows/seo-v71-offline.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 82f7bc190322b303986c90cc6abcb6029ac72bfe
+          persist-credentials: false
+      - name: Build offline preview
+        shell: bash
+        run: |
+          mkdir -p /tmp/kd-preview
+          cat >/tmp/build-preview.py <<'PY'
+          import base64, json, mimetypes, re, pathlib, html
+          root=pathlib.Path.cwd().resolve()
+          dirs=['web','presentations','analytics','crm','system','sales']
+          routes=['/','/en.html']+[p for s in dirs for p in ['/'+s+'/', '/en/'+s+'/']]
+          labels=['Главная — RU','Home — EN']+[p for r,e in zip(['Сайты','Презентации','Аналитика','CRM','Excel','Продажи'],['Web','Presentations','Analytics','CRM','Excel','Sales']) for p in [r+' — RU',e+' — EN']]
+          def local(url, base):
+              if not url or url.startswith(('data:','#','https:','http:','//','mailto:','tel:','javascript:')): return None
+              p=(root/url.lstrip('/') if url.startswith('/') else base/url).resolve()
+              return p if p.is_file() and p.is_relative_to(root) else None
+          def data(p):
+              return 'data:'+str(mimetypes.guess_type(p.name)[0] or 'application/octet-stream')+';base64,'+base64.b64encode(p.read_bytes()).decode()
+          def css(s,base):
+              return re.sub(r'url\(\s*([\x22\x27]?)([^)\x22\x27]+)\1\s*\)', lambda m:'url("'+data(p)+'")' if (p:=local(m[2].strip(),base)) else m[0],s)
+          pages={}
+          bridge="""<script>
+          document.addEventListener('click',function(e){
+            const a=e.target.closest('a[href]');if(!a)return;
+            let href=a.getAttribute('href');
+            if(href.startsWith('#'))return;
+            e.preventDefault();e.stopImmediatePropagation();
+            parent.postMessage({kind:'kd-preview-nav',href:href},'*');
+          },true);
+          document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();},true);
+          </script>"""
+          for route in routes:
+              p=root/('index.html' if route=='/' else route.lstrip('/')+('index.html' if route.endswith('/') else ''))
+              s=p.read_text(encoding='utf-8')
+              def stylelink(m):
+                  tag=m[0]
+                  if not re.search(r'rel=["\x27]stylesheet["\x27]',tag,re.I):return tag
+                  h=re.search(r'href=["\x27]([^"\x27]+)',tag,re.I)
+                  q=local(h[1],p.parent) if h else None
+                  return '<style>'+css(q.read_text(encoding='utf-8'),q.parent)+'</style>' if q else ''
+              s=re.sub(r'<link\b[^>]+>',stylelink,s,flags=re.I)
+              def scriptlink(m):
+                  q=local(m[1],p.parent)
+                  return '<script>'+q.read_text(encoding='utf-8').replace('</script','<\\/script')+'</script>' if q else ''
+              s=re.sub(r'<script\b[^>]*\bsrc=["\x27]([^"\x27]+)["\x27][^>]*>\s*</script>',scriptlink,s,flags=re.I)
+              s=re.sub(r'(<(?:img|source)\b[^>]*?\bsrc=)(["\x27])([^"\x27]+)\2',lambda m:m[1]+m[2]+(data(q) if (q:=local(m[3],p.parent)) else m[3])+m[2],s,flags=re.I)
+              s=re.sub(r'<style([^>]*)>([\s\S]*?)</style>',lambda m:'<style'+m[1]+'>'+css(m[2],p.parent)+'</style>',s,flags=re.I)
+              csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; connect-src \'none\'; frame-src \'none\'; form-action \'none\'; base-uri \'none\'">'
+              s=re.sub(r'<head\b[^>]*>',lambda m:m[0]+csp+bridge,s,count=1,flags=re.I)
+              pages[route]=s
+          payload=json.dumps(pages,ensure_ascii=False).replace('<','\\u003c')
+          options=''.join('<option value="'+html.escape(r)+'">'+html.escape(l)+'</option>' for r,l in zip(routes,labels))
+          out='''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ковалев.Делает — SEO 7.1 Preview</title><style>*{box-sizing:border-box}body{margin:0;background:#101114;color:#eee;font:14px Arial,sans-serif;height:100dvh;display:flex;flex-direction:column}header{padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #aa8959;background:#171819}strong{color:#e4b46a}select,button{padding:9px;border-radius:6px;border:1px solid #a68a58;color:#eee;background:#262626;font:inherit}select{max-width:100%}small{color:#bbb}iframe{flex:1;min-height:0;width:100%;border:0;background:#101114}#notice{color:#e4b46a}</style></head><body><header><strong>SEO 7.1 · ПРЕДПРОСМОТР</strong><select id="picker">OPTIONS</select><small>14 страниц · без публикации · внешние обращения отключены</small><span id="notice"></span></header><iframe id="preview" title="Предпросмотр сайта" sandbox="allow-scripts"></iframe><script>
+          const pages=PAYLOAD;let current='/';
+          const picker=document.getElementById('picker'),frame=document.getElementById('preview'),notice=document.getElementById('notice');
+          function show(p,hash=''){if(!pages[p])return;current=p;picker.value=p;notice.textContent='';let s=pages[p];if(hash&&/^#[a-zA-Z0-9_-]+$/.test(hash)){s=s.replace('</body>','<scr'+'ipt>addEventListener("load",()=>document.getElementById('+JSON.stringify(hash.slice(1))+')?.scrollIntoView())</scr'+'ipt></body>')}frame.srcdoc=s;}
+          picker.onchange=()=>show(picker.value);
+          addEventListener('message',e=>{if(e.source!==frame.contentWindow||e.data?.kind!=='kd-preview-nav'||typeof e.data.href!=='string')return;try{const u=new URL(e.data.href,'https://preview.invalid'+current);if(u.origin==='https://preview.invalid'&&pages[u.pathname]){show(u.pathname,u.hash)}else{notice.textContent='Внешняя ссылка отключена в предпросмотре.'}}catch{}});
+          show('/');
+          </script></body></html>'''.replace('OPTIONS',options).replace('PAYLOAD',payload)
+          pathlib.Path('/tmp/kd-preview/SEO-7.1-Preview.html').write_text(out,encoding='utf-8')
+          print('PREVIEW_PAGES',len(pages),'BYTES',len(out.encode()))
+          PY
+          python3 /tmp/build-preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SEO-7.1-Preview
+          path: /tmp/kd-preview/SEO-7.1-Preview.html
+          retention-days: 1
+          if-no-files-found: error
