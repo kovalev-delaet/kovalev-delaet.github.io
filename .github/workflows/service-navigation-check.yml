@@ -1,0 +1,87 @@
+name: Service navigation — final interaction check
+on:
+  push:
+    branches: [qa-seo-v71-2026-12-08]
+    paths: ['.github/workflows/service-navigation-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Test all service flows
+        run: |
+          set -euo pipefail
+          git fetch origin main service-navigation-v1-preview
+          test "$(git rev-parse origin/main)" = "594d21ace1b04d3b02eebc8c4c997b150ba77299"
+          test "$(git rev-parse origin/service-navigation-v1-preview)" = "05bcd87a339b9ae002497906a5ef6e86e5099f15"
+          git worktree add --detach /tmp/kd-navigation origin/service-navigation-v1-preview
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/kd-navigation >/tmp/kd-nav-http.log 2>&1 &
+          npm install --prefix /tmp/kd-nav-qa --ignore-scripts --no-audit --no-fund playwright@1.55.0
+          cat >/tmp/kd-nav-qa/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const origin='http://127.0.0.1:8765';
+          const slugs=['web','presentations','analytics','crm','system','sales'];
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+            let count=0,transitions=0,downloads=0;
+            for(const w of [320,390,1051,1440]){
+              const context=await browser.newContext({viewport:{width:w,height:844},reducedMotion:'reduce'});
+              await context.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());
+              const p=await context.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+              for(const lang of ['ru','en']){
+                const prefix=lang==='ru'?'/':'/en/',home=lang==='ru'?'/':'/en.html';
+                for(const route of [home,...slugs.map(x=>prefix+x+'/'),prefix+'documents/']){
+                  errors.length=0;
+                  await p.goto(origin+route,{waitUntil:'domcontentloaded'});
+                  if(await p.locator('#privacyDismiss').isVisible())await p.locator('#privacyDismiss').click();
+                  const toggle=p.locator('[data-services-toggle]'),menu=p.locator('#service-menu');
+                  if(await menu.isVisible())throw Error('Menu initially open');
+                  await toggle.click();
+                  if(!await menu.isVisible()||await toggle.getAttribute('aria-expanded')!=='true')throw Error('Menu open '+route);
+                  const links=await menu.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
+                  if(JSON.stringify(links)!==JSON.stringify(slugs.map(x=>prefix+x+'/')))throw Error('Menu hrefs');
+                  if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Overflow '+route+' '+w);
+                  const bounds=await menu.boundingBox();if(!bounds||bounds.x<0||bounds.x+bounds.width>w+1)throw Error('Menu bounds');
+                  await p.keyboard.press('Escape');
+                  if(await menu.isVisible()||await toggle.getAttribute('aria-expanded')!=='false')throw Error('Escape');
+                  const idx=slugs.findIndex(x=>route===prefix+x+'/');
+                  if(idx>=0){
+                    const b=p.locator('#download-brief'),expected='/briefs/'+slugs[idx]+'-'+lang+'.xlsx';
+                    if(await p.locator('a[href^="/briefs/"][download]').count()!==1||await b.getAttribute('href')!==expected||!await b.isVisible())throw Error('Duplicate or absent brief '+route);
+                    if(await p.locator('.svc-actions > a').first().getAttribute('id')!=='download-brief')throw Error('Brief order');
+                    const color=await b.evaluate(x=>getComputedStyle(x).backgroundImage);
+                    if(!color.includes('gradient'))throw Error('Brief not highlighted');
+                    if(w===390){const pending=p.waitForEvent('download');await b.click();const dl=await pending;if(await dl.failure())throw Error('Download failed');downloads++;}
+                    await p.locator('.hero-project-action').click();
+                    if(!await p.locator('#modal').evaluate(x=>x.open)||await p.locator('#modal a[download]').count())throw Error('Modal duplicate');
+                    await p.locator('#fromBrief').click();
+                    if(!await p.locator('#callback').evaluate(x=>x.open)||await p.locator('#cbService').evaluate(x=>x.selectedIndex)!==idx+1)throw Error('Callback');
+                    await p.locator('#callback .close').click();
+                  }
+                  if(route===prefix+'documents/'&&await p.locator('.docs-file').count()!==11)throw Error('Docs changed');
+                  if(errors.length)throw Error('JS '+errors.join(';'));
+                  count++;
+                }
+                for(let i=0;i<6;i++){
+                  await p.goto(origin+home,{waitUntil:'domcontentloaded'});
+                  await p.locator('a.service[data-index="'+i+'"]').click();
+                  await p.waitForURL(origin+prefix+slugs[i]+'/');
+                  if(await p.locator('#modal').evaluate(x=>x.open))throw Error('Unexpected modal');
+                  transitions++;
+                  await p.goto(origin+home,{waitUntil:'domcontentloaded'});
+                  await p.locator('[data-services-toggle]').click();
+                  await p.locator('#service-menu a').nth(i).click();
+                  await p.waitForURL(origin+prefix+slugs[i]+'/');
+                  transitions++;
+                }
+              }
+              await context.close();
+            }
+            await browser.close();console.log('NAV_TOTAL',count,'TRANSITIONS',transitions,'DOWNLOADS',downloads);
+            if(count!==64||transitions!==96||downloads!==12)throw Error('Wrong total');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/kd-nav-qa/check.cjs
