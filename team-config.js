@@ -66,12 +66,18 @@ window.KD_TEAM_CONFIG = {
       "ru": {
         "name": "Валентина",
         "role": "Руководитель HR-направления",
-        "description": "Подбор и оценка персонала, собеседования, адаптация сотрудников и сопровождение HR-процессов."
+        "description": "Подбор и оценка персонала, собеседования, адаптация сотрудников и сопровождение HR-процессов.",
+        "metrics": [],
+        "skills": [],
+        "education": ""
       },
       "en": {
         "name": "Valentina",
         "role": "Head of HR",
-        "description": "Recruitment and assessment, interviews, employee onboarding and HR process support."
+        "description": "Recruitment and assessment, interviews, employee onboarding and HR process support.",
+        "metrics": [],
+        "skills": [],
+        "education": ""
       }
     },
     {
