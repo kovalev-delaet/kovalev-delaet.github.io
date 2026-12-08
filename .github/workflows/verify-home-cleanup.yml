@@ -1,0 +1,71 @@
+name: Verify homepage cleanup
+on:
+  push:
+    branches: [qa-seo-v71-2026-12-08]
+    paths: ['.github/workflows/verify-home-cleanup.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check published homepages and preserved service navigation
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "763980a4c7211acaa0847f6f8ca6326b6ac911a7"
+          git worktree add --detach /tmp/kd-home origin/main
+          python3 - <<'PY'
+          import urllib.request,time
+          from pathlib import Path
+          base='https://kovalev-delaet.github.io/'
+          root=Path('/tmp/kd-home')
+          for route,file in [('', 'index.html'),('en.html','en.html')]:
+              expected=(root/file).read_bytes()
+              for i in range(6):
+                  try:
+                      with urllib.request.urlopen(base+route+'?release=763980a',timeout=10) as r:
+                          if r.status==200 and r.read()==expected:
+                              print('PUBLIC_MATCH',file,flush=True)
+                              break
+                  except Exception as e: print(e)
+                  time.sleep(5)
+              else: raise RuntimeError('Published version not confirmed: '+file)
+          PY
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/kd-home >/tmp/kd-home-http.log 2>&1 &
+          npm install --prefix /tmp/kd-home-check --ignore-scripts --no-audit --no-fund playwright@1.55.0
+          cat >/tmp/kd-home-check/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const origin='http://127.0.0.1:8765';
+          const slugs=['web','presentations','analytics','crm','system','sales'];
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+            for(const w of [320,390,1440]){
+              const c=await browser.newContext({viewport:{width:w,height:844},reducedMotion:'reduce'});
+              await c.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());
+              const page=await c.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+              for(const l of ['ru','en']){
+                await page.goto(origin+(l==='ru'?'/':'/en.html'),{waitUntil:'domcontentloaded'});
+                if(await page.locator('#privacyDismiss').isVisible())await page.locator('#privacyDismiss').click();
+                if(await page.locator('.seo-service-links').count())throw Error('Block still present');
+                const cards=page.locator('a.service[data-index]');if(await cards.count()!==6)throw Error('Service count');
+                for(let i=0;i<6;i++){
+                  const href=(l==='ru'?'/':'/en/')+slugs[i]+'/';
+                  if(await cards.nth(i).getAttribute('href')!==href)throw Error('Bad service href');
+                  await cards.nth(i).click();
+                  if(!await page.locator('#modal').evaluate(d=>d.open))throw Error('Modal failed');
+                  if(await page.locator('#serviceDetailLink').getAttribute('href')!==href)throw Error('Bad detail');
+                  if(await page.locator('#serviceBriefDownload').getAttribute('href')!=='/briefs/'+slugs[i]+'-'+l+'.xlsx')throw Error('Bad brief');
+                  await page.locator('#modal .close').click();
+                }
+                if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)||errors.length)throw Error('Overflow or JS error '+errors);
+                console.log('HOME_PASS',w,l);
+              }
+              await c.close();
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/kd-home-check/check.cjs
