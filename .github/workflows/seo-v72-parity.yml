@@ -1,0 +1,222 @@
+name: SEO 7.2 approved design parity
+on:
+  push:
+    branches: [qa-seo-v71-2026-12-08]
+    paths: ['.github/workflows/seo-v72-parity.yml']
+permissions:
+  contents: write
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: qa-seo-v71-2026-12-08
+          fetch-depth: 0
+      - name: Reuse approved site components
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main seo-v7.1-international-preview seo-v7.2-international-preview
+          test "$(git rev-parse origin/main)" = "04548edd726d301505a71afccf855cd4ec1ff082"
+          test "$(git rev-parse origin/seo-v7.2-international-preview)" = "82f7bc190322b303986c90cc6abcb6029ac72bfe"
+          git worktree add --detach /tmp/kd-v72 82f7bc190322b303986c90cc6abcb6029ac72bfe
+          mkdir -p /tmp/kd-main
+          git archive 04548edd726d301505a71afccf855cd4ec1ff082 | tar -x -C /tmp/kd-main
+          cat >/tmp/kd-rebuild.py <<'PY'
+          import pathlib,re,json
+          main=pathlib.Path('/tmp/kd-main')
+          dest=pathlib.Path('/tmp/kd-v72')
+          dirs=['web','presentations','analytics','crm','system','sales']
+          def get(pattern,s):
+              a=re.findall(pattern,s,re.S|re.I)
+              assert len(a)==1,(pattern,len(a))
+              return a[0]
+          def absolute(s):
+              return re.sub(r'(href|src)="((?:en-)?(?:requisites|privacy)(?:-callback)?\.html|consent\.html|kovalev_brief\.xlsx|Kovalev_Delaet_2\.0\.pdf|index\.html|en\.html)"',lambda m:m[1]+'="/'+m[2]+'"',s)
+          base=[(main/p).read_text(encoding='utf-8') for p in ['index.html','en.html']]
+          css=[re.findall(r'<style[^>]*>(.*?)</style>',s,re.S)[0] for s in base]
+          assert css[0]==css[1]
+          (dest/'service-shell.css').write_text(css[0],encoding='utf-8')
+          # Shared brand, header, footer, modal and button styles are the original CSS, not approximations.
+          # New service sections are scoped so they cannot override the approved shared components.
+          css2="""
+          .svc-content .svc-hero{position:relative;overflow:hidden;border-bottom:1px solid #b68b4f60;background:radial-gradient(ellipse at 75% 55%,#33271a,#101114 65%)}
+          .svc-content .svc-hero>.wrap{padding-block:20px 34px}
+          .svc-content .crumb{color:var(--muted);font-size:13px;margin:0 0 18px}
+          .svc-content .crumb a,.svc-content .num,.svc-content .contact-link{color:var(--gold)}
+          .svc-content .hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:24px;align-items:center}
+          .svc-content h1{max-width:780px;font-size:clamp(33px,3.8vw,55px);letter-spacing:-.05em;line-height:1.07;font-weight:700}
+          .svc-content h3{font-size:17px;line-height:1.17;letter-spacing:-.03em}
+          .svc-content .lead{max-width:700px;color:var(--muted);font-size:clamp(15px,1.35vw,19px);margin:18px 0}
+          .svc-content .svc-price{font-size:clamp(28px,3vw,34px);line-height:1.3;font-weight:700;color:var(--gold);margin:6px 0}
+          .svc-content .note{font-size:13px;color:var(--muted);max-width:720px}
+          .svc-content .international-note{margin-top:10px}
+          .svc-content .svc-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 0}
+          .svc-content .svc-actions .hero-project-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:44px;padding:10px 24px;border:1px solid #e4b46a;border-radius:999px;background:transparent;color:var(--gold);font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap;box-shadow:none}
+          .svc-content .svc-actions .hero-project-action:hover,.svc-content .svc-actions .hero-project-action:focus-visible{background:#e4b46a12;color:#ffe3a2;box-shadow:0 0 12px #e4b46a25;transform:none}
+          .svc-content .svc-actions .service-jump{display:block;width:auto;align-self:center;text-align:center;color:#b9b9b9;font-size:13px;padding:3px 0}
+          .svc-content .visual{min-width:0;border:1px solid #bba47c50;border-radius:20px;background:linear-gradient(145deg,#28221a,#101114);padding:16px;overflow:hidden}
+          .svc-content .visual img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;border-radius:10px}
+          .svc-content .visual-caption{margin-top:10px;font-size:12px;color:var(--muted)}
+          .svc-content .section-title{margin-bottom:14px}
+          .svc-content .grid,.svc-content .svc-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+          .svc-content .tile{min-width:0;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#242527,#101113 78%);padding:18px}
+          .svc-content .tile p{color:#c5c5c5;font-size:14px;margin-top:8px}
+          .svc-content .num{display:block;font-weight:700;font-size:13px;margin-bottom:8px}
+          .svc-content .scenario{border:1px solid #bba47c50;border-radius:20px;background:radial-gradient(ellipse at 0% 0%,#30271b 0%,transparent 55%),#161719;padding:24px}
+          .svc-content .scenario p{margin-top:10px;color:var(--muted);max-width:950px}
+          .svc-content .svc-proof strong{display:block;font-size:25px;line-height:1.1;color:var(--gold);margin-bottom:6px}
+          .svc-content .svc-proof span{font-size:14px;color:#d9d7d2}
+          .svc-content .svc-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+          .svc-content .svc-steps .tile{background:#19191b;border-color:#bba47c50;border-radius:12px;padding:12px;font-size:13px}
+          .svc-content .faq{display:grid;gap:9px;max-width:1050px}
+          .svc-content details{border:1px solid #bba47c50;border-radius:10px;background:#19191b;padding:13px 16px}
+          .svc-content summary{cursor:pointer;font-weight:600}
+          .svc-content summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+          .svc-content details p{margin-top:9px;color:var(--muted)}
+          .svc-content .related{display:flex;flex-wrap:wrap;gap:8px}
+          .svc-content .related a{border:1px solid #bba47c50;border-radius:8px;color:#e4d8c6;font-size:14px;padding:8px 13px}
+          .svc-content .related a:hover{color:var(--gold);border-color:var(--gold)}
+          .svc-content #contact{padding-top:10px}
+          @media(max-width:850px){.svc-content .hero-grid{grid-template-columns:minmax(0,1fr);gap:18px}.svc-content .visual{max-width:650px}.svc-content .visual img{max-height:240px}.svc-content .svc-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+          @media(max-width:680px){.svc-content .svc-hero>.wrap{padding-block:16px 24px}.svc-content h1{font-size:clamp(28px,8vw,36px)}.svc-content .grid,.svc-content .svc-proof{grid-template-columns:minmax(0,1fr)}.svc-content .svc-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.svc-content .tile{padding:14px}.svc-content .scenario{padding:20px}.svc-content .svc-actions{justify-content:center;gap:10px}.svc-content .svc-actions .hero-project-action{min-height:40px;padding:9px 20px;font-size:14px}.svc-content .visual{padding:12px}.svc-content .pay-promise{max-width:100%}}
+          """
+          (dest/'service.css').write_text(css2,encoding='utf-8')
+          for k,home in enumerate(base):
+              eng=bool(k); homepath='/en.html' if eng else '/'
+              header=get(r'(<header\b.*?</header>)',home)
+              contact=get(r'(<section\b[^>]*id="contact".*?</section>)',home)
+              footer=get(r'(<footer\b.*?</footer>)',home)
+              dialogs=[get(r'(<dialog\b[^>]*id="'+id+r'".*?</dialog>)',home) for id in ['modal','callback']]
+              privacy=get(r'(<aside\b[^>]*id="privacyNotice".*?</aside>)',home)
+              scriptlist=re.findall(r'<script\b[^>]*>(.*?)</script>',home,re.S)
+              scripts=[next(s for s in scriptlist if needle in s) for needle in ['const CALLBACK_ENDPOINT','kd_privacy_notice_v1',"const a=document.querySelector('#contact .contact-presentation')"]]
+              # Same interaction code, plus the service-page primary button invokes the existing service-specific dialog.
+              scripts[0]=scripts[0].replace("document.querySelectorAll('[data-contact]').forEach(x=>x.onclick=()=>openBrief());","document.querySelectorAll('[data-contact]').forEach(x=>x.onclick=()=>openBrief());document.querySelectorAll('[data-service-contact]').forEach(x=>x.onclick=()=>openBrief(Number(x.dataset.serviceContact)));")
+              assert '[data-service-contact]' in scripts[0]
+              promise=get(r'(<div class="pay-promise">.*?</div></div>)',home) if False else None
+              # Extract only the existing payment promise block, using its exact element structure.
+              pstart=home.index('<div class="pay-promise">')
+              p=home[pstart:]
+              end=re.search(r'</span></div></div>',p)
+              if end:
+                  pay=p[:end.end()]
+              else:
+                  pay=None
+              for i,d in enumerate(dirs):
+                  path=dest/('en' if eng else '')/d/'index.html'
+                  old=path.read_text(encoding='utf-8')
+                  oldhead=get(r'(<head>.*?</head>)',old)
+                  oldhead=re.sub(r'<link rel="stylesheet" href="[^"]+">','<link rel="stylesheet" href="/service-shell.css"><link rel="stylesheet" href="/service.css">',oldhead,count=1)
+                  assert '/service-shell.css' in oldhead
+                  h=absolute(header)
+                  h=re.sub(r'href="(#(?:home|services|process|kd-team))"',lambda m:'href="'+homepath+m[1]+'"',h)
+                  h=h.replace('href="/index.html" lang="ru"','href="/'+d+'/" lang="ru"').replace('href="/en.html" lang="en"','href="/en/'+d+'/" lang="en"')
+                  assert 'href="/'+d+'/" lang="ru"' in h and 'href="/en/'+d+'/" lang="en"' in h
+                  content=get(r'<main>(.*?)</main>',old)
+                  content=re.sub(r'<section\b[^>]*id="contact".*?</section>',lambda m:absolute(contact),content,count=1,flags=re.S)
+                  # Scope only service-specific content, never the canonical contact block.
+                  front,tail=content.split(absolute(contact),1)
+                  for a,b in [('hero','svc-hero'),('proof','svc-proof'),('steps','svc-steps'),('price','svc-price'),('actions','svc-actions'),('section-head','section-title')]:
+                      front=re.sub(r'class="([^"]*)"',lambda m:'class="'+' '.join(b if x==a else x for x in m[1].split())+'"',front)
+                  label='Discuss a project' if eng else 'Обсудить проект'
+                  direct='Contact a specialist directly ↗' if eng else 'Написать специалисту напрямую ↗'
+                  allservices='All services' if eng else 'Все услуги'
+                  actions='<div class="svc-actions"><button type="button" class="btn ghost hero-project-action" data-service-contact="'+str(i)+'">'+label+' <span aria-hidden="true">↗</span></button><a class="service-jump" href="'+homepath+'#services">'+allservices+'</a><a class="service-jump" href="https://t.me/Lewii2008" target="_blank" rel="noopener">'+direct+'</a></div>'
+                  front=re.sub(r'<div class="svc-actions">.*?</div>',lambda m:actions,front,count=1,flags=re.S)
+                  # Keep the existing service promise text while adopting the approved payment card class.
+                  front=re.sub(r'<div class="promise"><strong>(.*?)</strong>(.*?)</div>',lambda m:'<div class="pay-promise"><div><strong>'+m[1]+'</strong><span>'+m[2]+'</span></div></div>',front,count=1,flags=re.S)
+                  content=front+absolute(contact)+tail
+                  output='<!doctype html>\n<html lang="'+('en' if eng else 'ru')+'">'+oldhead+'<body><div class="progress"></div>'+h+'<main class="svc-content">'+content+'</main>'+absolute(footer)+''.join(absolute(x) for x in dialogs)+absolute(privacy)+''.join('<script>'+s+'</script>' for s in scripts)+'</body></html>\n'
+                  assert len(re.findall(r'<h1(?:\s[^>]*)?>',output))==1
+                  assert get(r'(<section\b[^>]*id="contact".*?</section>)',output)==absolute(contact)
+                  assert get(r'(<footer\b.*?</footer>)',output)==absolute(footer)
+                  assert 'https://forms.yandex.ru/' in output and 'data-callback' in output
+                  for prop in ['title','description','canonical','hreflang="ru"','hreflang="en"','application/ld+json']:
+                      assert prop in output
+                  path.write_text(output,encoding='utf-8')
+          print('REBUILT 12 pages, exact shared contact/footer/dialogs')
+          PY
+          python3 /tmp/kd-rebuild.py
+          git -C /tmp/kd-v72 diff --stat
+      - name: Compare live design and corrected preview in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/kd-qa screenshots-seo-v72
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/kd-v72 >/tmp/kd-v72-http.log 2>&1 &
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory /tmp/kd-main >/tmp/kd-main-http.log 2>&1 &
+          npm install --prefix /tmp/kd-qa --ignore-scripts --no-audit --no-fund playwright@1.55.0
+          cat >/tmp/kd-qa/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const origin='http://127.0.0.1:8765',live='http://127.0.0.1:8766';
+          const routes=['web','presentations','analytics','crm','system','sales'].flatMap(s=>[[s+'-ru','/'+s+'/',false],[s+'-en','/en/'+s+'/',true]]);
+          const selectors=['header','header .wrap','header .brand','header .brand-logo','header #site-nav','header .header-contact','.language-switch','#contact .cta','#contact .cta-actions','#contact .contact-action','#contact .contact-brief','footer','#modal','#callback'];
+          const props=['display','fontSize','fontFamily','fontWeight','color','backgroundColor','backgroundImage','borderTopWidth','borderTopColor','borderRadius','paddingTop','paddingRight','paddingBottom','paddingLeft','gap','boxShadow','lineHeight'];
+          async function style(page){return page.evaluate(({selectors,props})=>Object.fromEntries(selectors.map(s=>{const el=document.querySelector(s);if(!el)throw Error('Missing '+s);const c=getComputedStyle(el);return [s,Object.fromEntries(props.map(p=>[p,c[p]]))]})),{selectors,props})}
+          async function goto(page,url){const r=await page.goto(url,{waitUntil:'domcontentloaded',timeout:15000});if(!r.ok())throw Error('HTTP '+r.status());await page.waitForTimeout(150);const privacy=page.locator('#privacyDismiss');if(await privacy.isVisible())await privacy.click();await page.evaluate(async()=>{for(const i of document.images)i.loading='eager';await Promise.allSettled(Array.from(document.images).map(i=>i.decode()))});}
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+            let count=0;
+            for(const [device,w,h] of [['desktop',1440,900],['mobile',390,844],['compact',320,720]]){
+              const context=await browser.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});
+              await context.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith(live+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());
+              const ref=context.newPage(), test=context.newPage();const a=await ref,b=await test;
+              const errors=[];b.on('pageerror',e=>errors.push(String(e)));
+              for(const [name,path,en] of routes){
+                await goto(a,live+(en?'/en.html':'/'));const expected=await style(a);
+                const refInfo=await a.evaluate(()=>({logo:getComputedStyle(document.querySelector('header .brand'),'::before').content,after:getComputedStyle(document.querySelector('header .brand'),'::after').content,nav:[...document.querySelectorAll('#site-nav>a')].map(e=>e.textContent.trim()),contact:document.querySelector('#contact').innerText,footer:document.querySelector('footer').innerText}));
+                errors.length=0;await goto(b,origin+path);
+                const actual=await style(b);const diff=[];
+                for(const s of selectors)for(const p of props)if(expected[s][p]!==actual[s][p])diff.push([s,p,expected[s][p],actual[s][p]]);
+                const info=await b.evaluate(()=>({logo:getComputedStyle(document.querySelector('header .brand'),'::before').content,after:getComputedStyle(document.querySelector('header .brand'),'::after').content,nav:[...document.querySelectorAll('#site-nav>a')].map(e=>e.textContent.trim()),contact:document.querySelector('#contact').innerText,footer:document.querySelector('footer').innerText,overflow:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth,broken:[...document.images].filter(x=>x.complete&&x.naturalWidth===0).length,faq:document.querySelectorAll('details').length}));
+                // PDF link visibility depends on the HEAD request finishing; both pages use the same code.
+                const sameText=(x,y)=>x.replace(/\s+/g,' ').trim()===y.replace(/\s+/g,' ').trim();
+                if(diff.length||info.logo!==refInfo.logo||info.after!==refInfo.after||JSON.stringify(info.nav)!==JSON.stringify(refInfo.nav)||!sameText(info.contact,refInfo.contact)||!sameText(info.footer,refInfo.footer)||info.overflow>1||info.broken||info.faq!==4||errors.length)throw Error(JSON.stringify({name,device,diff,info,refInfo,errors}));
+                await b.locator('header [data-contact]').click();if(!await b.locator('#modal').evaluate(x=>x.open))throw Error('Project modal did not open');
+                await b.locator('#fromBrief').click();if(!await b.locator('#callback').evaluate(x=>x.open))throw Error('Callback modal did not open');
+                const y=await b.locator('#callbackYandexLink').getAttribute('href');if(y!=='https://forms.yandex.ru/u/6b161be1ba5f02f2df2dd9c3/')throw Error('Yandex link changed');
+                await b.locator('#callback .close').click();
+                await b.locator('#contact [data-callback]').click();if(!await b.locator('#callback').evaluate(x=>x.open))throw Error('Contact callback did not open');
+                if(device!=='compact'&&(name==='web-ru'||name==='web-en'))await b.screenshot({path:'screenshots-seo-v72/'+name+'-'+device+'-callback.jpg',type:'jpeg',quality:85,animations:'disabled'});
+                await b.locator('#callback .close').click();
+                await b.locator('[data-service-contact]').click();if(!await b.locator('#modal').evaluate(x=>x.open))throw Error('Service project modal did not open');
+                await b.locator('#modal .close').click();
+                await b.locator('.faq summary').first().click();if(!await b.locator('.faq details').first().evaluate(x=>x.open))throw Error('FAQ did not open');
+                await b.locator('.faq summary').first().click();
+                const lang=await b.locator('.language-switch a[lang="'+(en?'ru':'en')+'"]').getAttribute('href');if(!(await b.request.get(origin+lang)).ok())throw Error('Language navigation failed');
+                await b.evaluate(()=>window.scrollTo(0,0));await b.waitForTimeout(100);
+                if(device!=='compact'){
+                  await b.screenshot({path:'screenshots-seo-v72/'+name+'-'+device+'.jpg',type:'jpeg',quality:85,fullPage:true,animations:'disabled'});
+                  if(name==='web-ru'||name==='web-en'){
+                    await a.locator('#contact').scrollIntoViewIfNeeded();await b.locator('#contact').scrollIntoViewIfNeeded();await a.waitForTimeout(200);await b.waitForTimeout(200);
+                    await a.locator('#contact').screenshot({path:'screenshots-seo-v72/'+name+'-'+device+'-reference-contact.jpg',type:'jpeg',quality:85});
+                    await b.locator('#contact').screenshot({path:'screenshots-seo-v72/'+name+'-'+device+'-corrected-contact.jpg',type:'jpeg',quality:85});
+                  }
+                }
+                count++;console.log('PARITY_PASS '+JSON.stringify({name,device,styleProperties:selectors.length*props.length,overflow:info.overflow,broken:info.broken,faq:info.faq,yandex:y,jsErrors:errors.length}));
+              }
+              await context.close();
+            }
+            await browser.close();if(count!==36)throw Error('Wrong count '+count);console.log('PARITY_TOTAL '+count);
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/kd-qa/check.cjs
+      - name: Commit only validated service updates to 7.2 preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C /tmp/kd-v72 config user.name "github-actions[bot]"
+          git -C /tmp/kd-v72 config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C /tmp/kd-v72 add service.css service-shell.css web/index.html presentations/index.html analytics/index.html crm/index.html system/index.html sales/index.html en/web/index.html en/presentations/index.html en/analytics/index.html en/crm/index.html en/system/index.html en/sales/index.html
+          git -C /tmp/kd-v72 commit -m "SEO 7.2: inherit approved header, contact block, dialogs and footer"
+          git -C /tmp/kd-v72 push origin HEAD:seo-v7.2-international-preview
+      - name: Save review screenshots in QA branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots-seo-v72
+          git commit -m "Save SEO 7.2 browser screenshots and reference comparisons"
+          git push origin HEAD:qa-seo-v71-2026-12-08
