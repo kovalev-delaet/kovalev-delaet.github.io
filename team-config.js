@@ -17,7 +17,7 @@ window.KD_TEAM_CONFIG = {
           ],
           [
             "7+ лет",
-            "В промышленном B2B"
+            "В B2B-продажах"
           ]
         ],
         "skills": [
@@ -43,7 +43,7 @@ window.KD_TEAM_CONFIG = {
           ],
           [
             "7+ years",
-            "In industrial B2B"
+            "In B2B sales"
           ]
         ],
         "skills": [
