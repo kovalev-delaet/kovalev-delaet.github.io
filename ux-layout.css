@@ -1,0 +1,13 @@
+/* Contact actions stay reachable; privacy choices stay available in the footer. */
+#privacyNotice.privacy-notice:not([hidden]){
+ position:static;inset:auto;z-index:auto;box-sizing:border-box;
+ width:min(660px,calc(100% - 32px));margin:24px auto 16px;
+ scroll-margin-block:110px 16px;
+}
+@media(max-width:680px){
+ #process.process{grid-template-columns:minmax(0,1fr)}
+ #process.process > *,#process .step{min-width:0}
+ #process .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #process .step{min-height:0;padding:10px 8px;line-height:1.35;font-size:12px;overflow-wrap:anywhere}
+ #process .step:last-child{grid-column:1/-1}
+}
