@@ -234,8 +234,11 @@ header #site-nav a[data-documents-nav][aria-current="page"]{color:var(--gold)}
 }
 (function brandWelcome(){
  const overlay=document.getElementById('kd-welcome');if(!overlay)return;
- // The fullscreen welcome is for touch-first devices; the hero background is independent.
- if(!window.matchMedia('(pointer: coarse) and (hover: none) and (any-hover: none)').matches){overlay.remove();return}
+ // Detect a phone or tablet independently of any connected mouse.
+ const handheld=navigator.userAgentData?.mobile===true||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const compactTouch=navigator.maxTouchPoints>0&&window.matchMedia('(max-width: 680px) and (pointer: coarse)').matches;
+ if(!handheld&&!compactTouch){overlay.remove();return}
  const film=overlay.querySelector('video');
  let seen=false;
  try{seen=sessionStorage.getItem('kd_welcome_seen_v2')==='1'}catch(e){}
