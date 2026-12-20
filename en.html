@@ -238,6 +238,19 @@ header #site-nav a[data-documents-nav][aria-current="page"]{color:var(--gold)}
  html:not(.kd-handheld) #home .actions{row-gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.kd-hero-film{display:none!important}}
+</style><style id="kd-team-video-css">
+#kd-team .kd-team-video{display:none}
+@media(min-width:1280px) and (prefers-reduced-motion:no-preference){
+ html:not(.kd-handheld) #kd-team > .wrap:has(.kd-grid[data-count="2"]){position:relative;isolation:isolate}
+ html:not(.kd-handheld) #kd-team > .wrap:has(.kd-grid[data-count="2"]) > :not(.kd-team-video){position:relative;z-index:1}
+ html:not(.kd-handheld) #kd-team > .wrap:has(.kd-grid[data-count="2"]) > .kd-team-video{
+   position:absolute;display:block;z-index:0;pointer-events:none;inset-inline-end:0;inset-inline-start:calc(970px + clamp(20px,4vw,60px));
+   top:clamp(110px,10vw,155px);aspect-ratio:1;
+   opacity:.56;mix-blend-mode:screen;overflow:hidden;
+   mask-image:radial-gradient(ellipse at 51% 49%,#000 26%,#000c 50%,transparent 73%);
+ }
+ #kd-team .kd-team-video video{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+}
 </style></head><body><div id="kd-welcome" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Welcome to Kovalev.Delaet; click anywhere to continue"><video class="kd-intro-film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><script>function attachBrandFilm(video){
  for(const [url,type] of [['/assets/kd-brand-film.mp4','video/mp4'],['/assets/kd-brand-film.webm','video/webm']]){
   const source=document.createElement('source');source.src=url;source.type=type;video.append(source);
@@ -344,4 +357,27 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  document.addEventListener('visibilitychange',tick);
  if(preference.addEventListener)preference.addEventListener('change',tick);
  start();
-})();</script></body></html>
+})();</script><script>
+(function playTeamBackdrop(){
+ const wrap=document.querySelector('#kd-team > .wrap');if(!wrap)return;
+ const media=window.matchMedia('(min-width: 1280px) and (prefers-reduced-motion: no-preference)');
+ const backdrop=document.createElement('div');backdrop.className='kd-team-video';backdrop.setAttribute('aria-hidden','true');
+ const video=document.createElement('video');video.muted=true;video.playsInline=true;video.loop=true;video.preload='none';video.tabIndex=-1;
+ backdrop.append(video);wrap.prepend(backdrop);
+ const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ let visible=false;
+ const tick=()=>{
+   if(!visible||!media.matches||document.hidden||document.documentElement.classList.contains('kd-handheld')||connection?.saveData){video.pause();return;}
+   if(!video.getAttribute('src')){
+     video.defaultMuted=true;video.muted=true;
+     video.poster='/assets/kd-brand-intro-wide.webp';
+     video.src='/assets/kd-brand-intro-wide.mp4';
+   }
+   if(video.paused)video.play().catch(()=>{});
+ };
+ if('IntersectionObserver' in window)new IntersectionObserver(items=>{visible=items.some(item=>item.isIntersecting&&item.intersectionRect.width>0);tick();},{threshold:.15}).observe(video.parentElement);
+ document.addEventListener('visibilitychange',tick);
+ media.addEventListener?.('change',tick);
+ connection?.addEventListener?.('change',tick);
+})();
+</script></body></html>
