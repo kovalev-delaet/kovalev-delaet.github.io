@@ -228,12 +228,12 @@ header #site-nav a[data-documents-nav][aria-current="page"]{color:var(--gold)}
 }
 /* Desktop only: quiet copy area with the original laptop illustration. */
 @media(min-width:681px){
- html:not(.kd-handheld) #home.hero{background:#101114}
- html:not(.kd-handheld) #home.hero:after{background:linear-gradient(90deg,#101114 0%,#101114 44%,#101114e0 51%,#10111444 60%,transparent 70%),linear-gradient(0deg,#101114 0%,transparent 26%)}
+ html:not(.kd-handheld) #home.hero{background:radial-gradient(ellipse at 42% 42%,#242529 0%,#1d1f23 39%,#17191c 88%)}
+ html:not(.kd-handheld) #home.hero:after{background:linear-gradient(0deg,#17191cf2 0%,#17191c88 13%,#17191c15 31%,transparent 48%)}
  html:not(.kd-handheld) #home.hero .kd-hero-backdrop{display:none}
  html:not(.kd-handheld) #home .hero-ticker .ticker-viewport{display:none}
  html:not(.kd-handheld) #home .hero-ticker .ticker-accessible{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;max-width:740px;font-size:11px;letter-spacing:1.15px;color:#c9a977}
- html:not(.kd-handheld) #home .hero-img{animation:none;width:58%}
+ html:not(.kd-handheld) #home .hero-img{animation:none;width:58%;opacity:.94;filter:contrast(.93) brightness(.97);mask-image:linear-gradient(90deg,transparent 0%,#0001 9%,#0004 19%,#0009 31%,#000d 44%,#000 58%)}
  html:not(.kd-handheld) #home :is(.hero-ticker,h1,.wrap > p,.actions){max-width:min(800px,54%)}
  html:not(.kd-handheld) #home .actions{row-gap:12px}
 }
