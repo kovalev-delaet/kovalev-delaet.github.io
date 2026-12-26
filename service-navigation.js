@@ -100,3 +100,6 @@
   },true);
   enable();
 })();
+
+/* Shared contact CTA: keep address visible, make the email action explicit. */
+(()=>{const english=document.documentElement.lang==='en';document.querySelectorAll('dialog a.modal-contact-action[href="mailto:kdelaetbiz@gmail.com"]').forEach(link=>{const label=link.querySelector('span');if(!label)return;label.textContent=(english?'Email us: ':'Написать: ')+'kdelaetbiz@gmail.com';link.setAttribute('aria-label',(english?'Email us at ':'Написать на ')+'kdelaetbiz@gmail.com');});})();
