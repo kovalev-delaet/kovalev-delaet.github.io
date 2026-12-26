@@ -231,8 +231,6 @@ header #site-nav a[data-documents-nav][aria-current="page"]{color:var(--gold)}
  html:not(.kd-handheld) #home.hero{background:#101114}
  html:not(.kd-handheld) #home.hero:after{background:linear-gradient(90deg,#101114 0%,#101114 44%,#101114e0 51%,#10111444 60%,transparent 70%),linear-gradient(0deg,#101114 0%,transparent 26%)}
  html:not(.kd-handheld) #home.hero .kd-hero-backdrop{display:none}
- html:not(.kd-handheld) #home .hero-ticker .ticker-viewport{display:none}
- html:not(.kd-handheld) #home .hero-ticker .ticker-accessible{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;max-width:740px;font-size:11px;letter-spacing:1.15px;color:#c9a977}
  html:not(.kd-handheld) #home .hero-img{animation:none;width:58%}
  html:not(.kd-handheld) #home :is(.hero-ticker,h1,.wrap > p,.actions){max-width:min(800px,54%)}
  html:not(.kd-handheld) #home .actions{row-gap:12px}
@@ -257,7 +255,7 @@ header #site-nav a[data-documents-nav][aria-current="page"]{color:var(--gold)}
  }
  #kd-team .kd-team-video video{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 }
-</style><link rel="stylesheet" href="/ux-layout.css?v=1"></head><body><div id="kd-welcome" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Welcome to Kovalev.Delaet; click anywhere to continue"><video class="kd-intro-film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><script>function attachBrandFilm(video){
+</style><link rel="stylesheet" href="/ux-layout.css?v=2"></head><body><div id="kd-welcome" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Welcome to Kovalev.Delaet; click anywhere to continue"><video class="kd-intro-film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div><script>function attachBrandFilm(video){
  for(const [url,type] of [['/assets/kd-brand-film.mp4','video/mp4'],['/assets/kd-brand-film.webm','video/webm']]){
   const source=document.createElement('source');source.src=url;source.type=type;video.append(source);
  }
