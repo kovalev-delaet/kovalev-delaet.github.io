@@ -78,3 +78,6 @@ header .service-menu-links a:focus-visible{outline:2px solid #ffe3a2;outline-off
  header .service-menu-links{grid-template-columns:minmax(0,1fr);gap:6px}
  header .service-menu-links a{min-height:38px;padding:8px 14px;font-size:13px;font-weight:500;border-color:#e4b46a;border-radius:999px;background:transparent}
 }
+
+/* Active offers destination, primary nav. */
+header #site-nav a[data-offers-nav][aria-current="page"]{color:var(--gold)}
