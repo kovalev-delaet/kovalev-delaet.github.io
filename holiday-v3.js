@@ -12,14 +12,14 @@
  function decorate(){
    if(shown)return;shown=true;root.classList.add('kd-holiday');
    const header=document.querySelector('header');
-   addCap(header,'kd-snowline-top');addCap(header,'kd-snowline-bottom');
+   addCap(header,'kd-snowline-bottom');
    const nav=document.querySelector('#site-nav');addCap(nav);
    document.querySelectorAll('header .header-contact,main .hero-project-action,main .svc-actions>.btn.ghost,main .diagnostic-cta>.btn.ghost,main .kd-offer-action,main .kd-offer-card,main .pay-promise,main .scenario,main .visual,main .service,main .tile,main .docs-card,main .cta,main .docs-presentation').forEach(el=>addCap(el));
    const hero=document.querySelector('#home.hero');
    if(hero){
      stage=document.createElement('div');stage.className='kd-holiday-stage';stage.setAttribute('aria-hidden','true');
      const image=(klass,src,w,h)=>{const img=document.createElement('img');img.className=klass;img.src=src;img.alt='';img.width=w;img.height=h;img.decoding='async';img.draggable=false;return img;};
-     stage.append(image('kd-holiday-tree','/assets/holiday-v3/christmas-tree.webp',720,1080),image('kd-holiday-ornaments','/assets/holiday-v3/ornaments.svg',220,270));hero.append(stage);
+     stage.append(image('kd-holiday-tree','/assets/holiday-v3/christmas-tree.webp',720,1080));hero.append(stage);
    }
    document.querySelectorAll('.kd-offer-hero-visual').forEach(img=>{
      img.dataset.holidayOriginal=img.getAttribute('src');img.dataset.holidayOriginalWidth=img.getAttribute('width')||'';img.dataset.holidayOriginalHeight=img.getAttribute('height')||'';

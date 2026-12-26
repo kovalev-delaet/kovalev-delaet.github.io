@@ -15,33 +15,38 @@ body main .kd-offer-card{border-color:#e4b46aa8!important}
  body main .hero .hero-primary-actions .hero-project-action{width:100%!important;min-height:44px;font-size:15px!important;padding:10px 18px!important}
  body main .svc-actions .btn.ghost,body main .diagnostic-cta .btn.ghost{width:100%;min-height:46px}
 }
-/* Seasonal layer only – detached by Moscow date. */
+/* Seasonal layer: real snow texture, clipped to each element's own radius. */
 .kd-holiday #home .kd-season{display:none!important}
 .kd-holiday #home .kd-holiday-stage{display:block;position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 .kd-holiday-stage[hidden],.kd-snowcap[hidden]{display:none!important}
-.kd-holiday-stage .kd-holiday-tree{position:absolute;right:1%;bottom:82px;height:min(74%,435px);width:auto;max-width:29%;object-fit:contain;filter:drop-shadow(0 13px 15px #000b);pointer-events:none}
-.kd-holiday-stage .kd-holiday-ornaments{position:absolute;width:clamp(100px,12vw,165px);right:27%;top:0;filter:drop-shadow(0 6px 12px #000b);pointer-events:none}
-.kd-holiday-stage::before{content:"";position:absolute;inset:0;opacity:.76;background-image:radial-gradient(circle,#fff 1px,transparent 1.8px),radial-gradient(circle,#eef4ff 1.2px,transparent 2.2px),radial-gradient(circle,#fff9df 1.1px,transparent 1.7px);background-size:73px 87px,143px 113px,107px 163px;background-position:11px 22px,44px 65px,87px 7px;mask-image:linear-gradient(90deg,transparent 28%,#000 72%);pointer-events:none}
+.kd-holiday-stage .kd-holiday-tree{position:absolute;right:1%;bottom:82px;height:min(74%,435px);width:auto;max-width:27%;object-fit:contain;filter:drop-shadow(0 13px 15px #000b);pointer-events:none}
+.kd-holiday-stage .kd-holiday-ornaments{display:none!important}
+.kd-holiday-stage::before{content:"";position:absolute;inset:0;opacity:.5;background-image:radial-gradient(circle,#fff 1px,transparent 1.8px),radial-gradient(circle,#eef4ff 1.2px,transparent 2.2px),radial-gradient(circle,#fff9df 1.1px,transparent 1.7px);background-size:73px 87px,143px 113px,107px 163px;background-position:11px 22px,44px 65px,87px 7px;mask-image:linear-gradient(90deg,transparent 40%,#000 82%);pointer-events:none}
 .kd-holiday .kd-snow-relative{position:relative}
-.kd-holiday .kd-snowcap{position:absolute;display:block;left:1%;right:1%;height:19px;top:-7px;z-index:5;pointer-events:none;background:url('/assets/holiday-v3/snow-ridge.svg') center top/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #0009)}
-.kd-holiday header>.kd-snowcap.kd-snowline-top{left:0;right:0;top:-4px;height:13px;z-index:1}
-.kd-holiday header>.kd-snowcap.kd-snowline-bottom{left:0;right:0;top:auto;bottom:-8px;height:15px;z-index:21}
-.kd-holiday .visual>.kd-snowcap{top:0;left:0;right:0;height:18px}
-.kd-holiday .btn .kd-snowcap{left:4%;right:4%;height:12px;top:-4px}
-.kd-holiday .kd-offer-card>.kd-snowcap{height:20px;top:-7px}
+/* The cap covers the entire parent box solely to inherit and clip to the actual curve. */
+.kd-holiday .kd-snowcap{position:absolute;inset:-4px -1px -1px;display:block;width:auto;height:auto;border-radius:inherit;overflow:hidden;z-index:5;pointer-events:none;background:none;filter:none}
+.kd-holiday .kd-snowcap::before{content:"";position:absolute;top:0;left:0;right:0;height:18px;background:url('/assets/holiday-v3/snow-cap.webp') center top/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #0008);opacity:.97}
+.kd-holiday .btn>.kd-snowcap::before{height:13px}
+.kd-holiday .visual>.kd-snowcap,.kd-holiday .service>.kd-snowcap{inset:0}
+.kd-holiday .visual>.kd-snowcap::before{height:15px}
+.kd-holiday .kd-offer-card>.kd-snowcap::before{height:19px}
 .kd-holiday .kd-offer-card{box-shadow:0 0 24px #e4b46a10}
+.kd-holiday header>.kd-snowline-top{display:none}
+.kd-holiday header>.kd-snowline-bottom{position:absolute;inset:auto 0 -4px;height:12px;border-radius:0;overflow:visible;z-index:21}
+.kd-holiday header>.kd-snowline-bottom::before{height:12px;opacity:.91}
 .kd-holiday #site-nav>.kd-snowcap{display:none}
-@media(max-width:1050px) and (min-width:681px){.kd-holiday-stage .kd-holiday-tree{max-width:25%;bottom:82px;height:58%}.kd-holiday-stage .kd-holiday-ornaments{right:25%;width:108px}}
+@media(max-width:1050px) and (min-width:681px){.kd-holiday-stage .kd-holiday-tree{max-width:25%;bottom:82px;height:58%}}
 @media(max-width:680px){
- .kd-holiday #site-nav>.kd-snowcap{display:block;top:-7px;left:-4%;right:-4%;height:12px}
+ .kd-holiday #site-nav>.kd-snowcap{display:block;inset:-5px 0 auto;height:9px;overflow:visible;border-radius:0}
+ .kd-holiday #site-nav>.kd-snowcap::before{height:9px;opacity:.81}
  .kd-holiday #home.hero:has(>.kd-season:not([hidden]))>.wrap,.kd-holiday #home.hero>.wrap{padding-top:clamp(218px,66vw,315px)!important}
  .kd-holiday #home .hero-img{display:none!important}
  .kd-holiday #home .kd-holiday-stage{z-index:4}
- .kd-holiday-stage::before{mask-image:linear-gradient(#000 0%,#000 20%,transparent 78%);opacity:.67}
- .kd-holiday-stage .kd-holiday-tree{top:5px;bottom:auto;right:2%;height:clamp(210px,63vw,300px);max-width:54%;width:auto;filter:drop-shadow(0 9px 10px #0009)}
- .kd-holiday-stage .kd-holiday-ornaments{left:5%;right:auto;top:0;width:clamp(78px,27vw,115px)}
- .kd-holiday .kd-snowcap{height:15px;top:-6px}
- .kd-holiday .btn .kd-snowcap{height:11px;top:-4px}
+ .kd-holiday-stage::before{mask-image:linear-gradient(#000 0%,#000 18%,transparent 33%);opacity:.45}
+ .kd-holiday-stage .kd-holiday-tree{top:5px;bottom:auto;left:3%;right:auto;height:clamp(210px,63vw,300px);max-width:54%;width:auto;filter:drop-shadow(0 9px 10px #0009)}
+ .kd-holiday .kd-snowcap::before{height:15px}
+ .kd-holiday .btn>.kd-snowcap::before{height:12px}
+ .kd-holiday header>.kd-snowline-bottom::before{height:11px}
 }
 .kd-holiday-done .svc-hero .visual:has(>.kd-offer-hero-visual){display:none!important}
 .kd-holiday-done .svc-hero .hero-grid:has(.kd-offer-hero-visual){grid-template-columns:1fr!important}
