@@ -32,3 +32,13 @@ body:has(#privacyNotice:not([hidden])) footer{padding-bottom:118px}
  #process .step{min-height:0;padding:10px 8px;line-height:1.35;font-size:12px;overflow-wrap:anywhere}
  #process .step:last-child{grid-column:1/-1}
 }
+
+/* Restore the approved animated service ticker on desktop.
+   Keep the static accessible text when reduced motion is requested. */
+@media(min-width:681px) and (prefers-reduced-motion:no-preference){
+ html:not(.kd-handheld) #home .hero-ticker .ticker-viewport{display:block}
+ html:not(.kd-handheld) #home .hero-ticker .ticker-accessible{
+  position:absolute;width:1px;height:1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;max-width:none;
+ }
+}
