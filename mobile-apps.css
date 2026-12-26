@@ -1,0 +1,90 @@
+/* Mobile application feature — scoped styles; existing service cards, header, modal and analytics remain untouched. */
+#mobile-apps.kd-app-feature{position:relative;display:block;margin:0 0 30px;padding:clamp(20px,3.8vw,52px);overflow:hidden;isolation:isolate;border:1px solid #e4b46a57;border-radius:26px;background:radial-gradient(ellipse at 86% 28%,#4b382529 0%,transparent 52%),linear-gradient(133deg,#262321 0%,#18191d 43%,#101114 100%);box-shadow:0 25px 55px #00000028;scroll-margin-top:12px;text-align:left;color:var(--light,#f5f2ec)}
+#mobile-apps .kd-app-layout{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,70px);align-items:center}
+#mobile-apps .kd-app-copy{min-width:0}
+#mobile-apps .kd-app-eyebrow{display:flex;align-items:center;gap:8px;color:var(--gold,#e4b46a);font-size:clamp(10px,1vw,12px);font-weight:600;letter-spacing:.045em;line-height:1.35;text-transform:uppercase;margin-bottom:16px}
+#mobile-apps .kd-app-eyebrow svg{width:20px;height:20px;flex:none}
+#mobile-apps .kd-app-copy h3{margin:0 0 16px;font-size:clamp(32px,4.35vw,62px);font-weight:700;letter-spacing:-.043em;line-height:1.035;overflow-wrap:break-word}
+#mobile-apps .kd-app-lead{max-width:620px;margin:0;color:#d4d0ca;font-size:clamp(15px,1.25vw,18px);line-height:1.56}
+#mobile-apps .kd-app-platforms{display:flex;flex-wrap:wrap;gap:7px;margin:20px 0 24px}
+#mobile-apps .kd-app-platforms span{padding:7px 12px;border:1px solid #c69b6355;border-radius:999px;color:#e3c18e;background:#e4b46a09;font-size:12px;line-height:1.2;font-weight:600;white-space:nowrap}
+#mobile-apps .kd-app-benefits{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:12px}
+#mobile-apps .kd-app-benefits li{display:flex;align-items:center;gap:13px;min-width:0}
+#mobile-apps .kd-app-benefits li>svg{display:block;width:40px;height:40px;padding:9px;border:1px solid #e4b46a35;border-radius:11px;color:var(--gold,#e4b46a);background:#e4b46a0c;flex:none}
+#mobile-apps .kd-app-benefits li>span{display:flex;flex-direction:column;min-width:0;gap:2px}
+#mobile-apps .kd-app-benefits strong{font-size:14px;font-weight:680;line-height:1.28;color:#f5f2ec}
+#mobile-apps .kd-app-benefits small{font-size:12px;line-height:1.3;color:#b9b7b3}
+#mobile-apps .kd-app-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 19px}
+#mobile-apps .kd-app-primary{border:1px solid var(--gold,#e4b46a);border-radius:999px;color:#181411;background:linear-gradient(125deg,#eac68b,#d3a35d);min-height:48px;padding:13px 22px;font-size:14px;font-weight:700;box-shadow:0 8px 18px #e4b46a22;display:inline-flex;align-items:center;gap:14px;cursor:pointer;line-height:1.2;white-space:normal;text-align:center;transition:box-shadow .2s,background .2s}
+#mobile-apps .kd-app-primary:hover,#mobile-apps .kd-app-primary:focus-visible{background:#f3d9aa;box-shadow:0 10px 24px #e4b46a35;transform:none;color:#181411}
+#mobile-apps .kd-app-secondary{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#e6c594;text-decoration:none;font-size:13px;font-weight:600}
+#mobile-apps .kd-app-secondary:hover{text-decoration:underline}
+#mobile-apps .kd-app-terms{margin:12px 0 0;max-width:570px;color:#b1aea8;font-size:11.5px;line-height:1.45}
+#mobile-apps .kd-app-showcase{position:relative;min-width:0;display:grid;place-items:center;align-content:center;gap:12px;padding:6px 0 0}
+#mobile-apps .kd-app-showcase::before{content:"";position:absolute;z-index:-1;top:50%;left:50%;width:100%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#9a724638,transparent 65%);pointer-events:none}
+#mobile-apps .kd-app-demo-caption{display:flex;align-items:center;justify-content:center;gap:8px;color:#d8b77c;font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;text-align:center}
+#mobile-apps .kd-app-demo-caption span{width:7px;height:7px;border-radius:999px;flex:none;background:#dcb773;box-shadow:0 0 14px #dea34ea6}
+#mobile-apps .kd-app-device{width:min(100%,302px);padding:7px;border-radius:36px;border:1px solid #dbc08c;background:linear-gradient(155deg,#92754b 0%,#292523 15%,#4f3a29 67%,#9f8050 100%);box-shadow:0 22px 65px #0009,0 0 0 5px #edc99408;position:relative}
+#mobile-apps .kd-app-device::before{content:"";position:absolute;left:-3px;top:91px;height:40px;width:2px;background:#d0ad78;border-radius:2px}
+#mobile-apps .kd-app-device::after{content:"";position:absolute;right:-3px;top:115px;height:55px;width:2px;background:#d0ad78;border-radius:2px}
+#mobile-apps .kd-app-screen{overflow:hidden;display:flex;flex-direction:column;min-width:0;color:#2b2926;background:#f8f6f1;border-radius:29px;height:500px;line-height:1.3}
+#mobile-apps .kd-app-screen button{font-family:inherit;cursor:pointer;line-height:1.2;box-shadow:none;text-transform:none;white-space:normal}
+#mobile-apps .kd-app-screen [hidden]{display:none!important}
+#mobile-apps .kd-phone-status{display:grid;grid-template-columns:1fr 91px 1fr;align-items:center;gap:6px;height:40px;padding:8px 16px 3px;color:#2b2926;font-size:10px;font-weight:700;text-align:center;flex:none}
+#mobile-apps .kd-phone-island{display:block;height:16px;border-radius:999px;background:#1a1b1e}
+#mobile-apps .kd-phone-status span:last-child{text-align:right;font-size:8px;letter-spacing:-1px}
+#mobile-apps .kd-phone-brand{display:flex;align-items:center;gap:8px;margin:2px 13px 0;padding:9px 0 12px;border-bottom:1px solid #e3ded5;flex:none}
+#mobile-apps .kd-phone-symbol{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;flex:none;background:#252723;color:#e1c393}
+#mobile-apps .kd-phone-symbol svg{width:23px;height:23px}
+#mobile-apps .kd-phone-brand>strong{display:block;font-size:12px;letter-spacing:.08em;font-weight:790;color:#302f2b;line-height:1.15;flex:1;min-width:0}
+#mobile-apps .kd-phone-brand>strong small{display:block;font-size:8px;letter-spacing:.13em;color:#9b7a49;margin-top:3px}
+#mobile-apps .kd-phone-profile{display:grid;place-items:center;width:31px;height:31px;border:1px solid #e1d7c6;border-radius:12px;color:#8f764e;background:#fff;flex:none}
+#mobile-apps .kd-phone-profile svg{width:18px;height:18px}
+#mobile-apps .kd-phone-content{display:flex;flex-direction:column;gap:9px;min-height:0;flex:1;overflow:auto;padding:17px 13px 10px;scrollbar-width:thin;scrollbar-color:#d7caaf transparent}
+#mobile-apps .kd-phone-eyebrow{color:#8e754e;font-size:9px;letter-spacing:.09em;font-weight:700}
+#mobile-apps .kd-phone-content h4{margin:0;color:#282b27;font-size:24px;line-height:1.08;letter-spacing:-.045em;font-weight:760}
+#mobile-apps .kd-phone-content p{margin:0;color:#716b60;font-size:11.5px;line-height:1.4}
+#mobile-apps .kd-phone-visit{display:grid;gap:7px;padding:15px 13px;margin:3px 0 0;border-radius:15px;background:linear-gradient(145deg,#292e28,#161c17);color:#e6d3ad;box-shadow:0 7px 14px #3e35221a}
+#mobile-apps .kd-phone-visit>span{color:#d2c4ac;font-size:10px}
+#mobile-apps .kd-phone-visit>strong{color:#f5ead6;font-size:19px;letter-spacing:-.035em;font-weight:730}
+#mobile-apps .kd-phone-visit>button{display:flex;align-items:center;justify-content:space-between;margin-top:5px;border:1px solid #d5ba8570;padding:9px 11px;background:transparent;color:#edcf98;border-radius:9px;font-size:11px;min-height:37px;text-align:left}
+#mobile-apps .kd-phone-visit>button svg,#mobile-apps .kd-phone-main-btn svg{width:14px;height:14px;flex:none}
+#mobile-apps .kd-phone-main-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:43px;padding:11px 12px;margin:3px 0 0;border:1px solid #dbb975;border-radius:11px;background:#e5c38e;color:#29251d;font-size:12px;font-weight:700;text-align:left}
+#mobile-apps .kd-phone-main-btn:hover{background:#efd5a8}
+#mobile-apps .kd-phone-service{display:flex;align-items:center;gap:8px;background:#fff;color:#2e302a;border:1px solid #e6dccc;border-radius:11px;text-align:left;min-height:63px;padding:8px;margin-top:4px}
+#mobile-apps .kd-phone-service>svg:first-child{width:32px;height:32px;padding:7px;border-radius:10px;color:#987748;background:#f4ede0;flex:none}
+#mobile-apps .kd-phone-service>svg:last-child{width:14px;height:14px;flex:none;color:#987748}
+#mobile-apps .kd-phone-service>span{display:grid;gap:4px;flex:1;min-width:0}
+#mobile-apps .kd-phone-service strong{color:#33362f;font-size:11px;line-height:1.1}
+#mobile-apps .kd-phone-service small{color:#796e5b;font-size:9px;line-height:1.2}
+#mobile-apps .kd-phone-booked{display:grid;gap:6px;padding:13px;border:1px solid #e2d6c1;border-radius:14px;background:#fff;color:#665d50;margin-top:5px}
+#mobile-apps .kd-phone-booked .kd-phone-badge{display:flex;align-items:center;gap:4px;font-size:9px;color:#497451;font-weight:700}
+#mobile-apps .kd-phone-badge svg{width:15px;height:15px;flex:none}
+#mobile-apps .kd-phone-booked strong{color:#31342d;font-size:14px;font-weight:720}
+#mobile-apps .kd-phone-booked>span:not(.kd-phone-badge){font-size:12px;color:#796849;font-weight:650}
+#mobile-apps .kd-phone-booked>small{font-size:10px;color:#81776a}
+#mobile-apps .kd-phone-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:none;padding:7px 8px 5px;background:#fff;border-top:1px solid #e5dfd3}
+#mobile-apps .kd-app-demo-tab{border:0;border-radius:9px;background:transparent;color:#8b8172;display:grid;place-items:center;gap:4px;font-size:9px;line-height:1.1;min-height:49px;min-width:0;padding:6px 2px;font-weight:600}
+#mobile-apps .kd-app-demo-tab svg{width:19px;height:19px}
+#mobile-apps .kd-app-demo-tab[aria-pressed="true"]{background:#f5eadb;color:#866238}
+#mobile-apps .kd-app-screen button:focus-visible{outline:2px solid #735733;outline-offset:1px}
+#mobile-apps .kd-phone-homebar{display:block;width:76px;height:4px;margin:5px auto 8px;background:#383830;border-radius:999px;flex:none}
+#mobile-apps .kd-app-demo-note{margin:0;max-width:330px;text-align:center;color:#a6a29c;font-size:10.5px;line-height:1.4}
+#mobile-apps .kd-app-roadmap{border-top:1px solid #e4b46a25;margin-top:clamp(24px,3.2vw,42px);padding-top:24px}
+#mobile-apps .kd-app-roadmap h4{margin:0 0 15px;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.025em;color:#f2eee8}
+#mobile-apps .kd-app-roadmap ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+#mobile-apps .kd-app-roadmap li{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:0;margin:0}
+#mobile-apps .kd-app-step-number{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#e4b46a0c;border:1px solid #e4b46a39;color:#dfb478;font-weight:700;font-size:11px;flex:none}
+#mobile-apps .kd-app-roadmap li>div{display:grid;gap:4px;min-width:0}
+#mobile-apps .kd-app-roadmap li strong{font-size:13px;line-height:1.2;color:#fff4e4;font-weight:650}
+#mobile-apps .kd-app-roadmap li div>span{font-size:11px;line-height:1.45;color:#bcb6af;overflow-wrap:break-word}
+#services .kd-app-other{font-size:clamp(17px,2vw,22px);margin:0 0 15px;color:#f3eee7;font-weight:650;letter-spacing:-.015em}
+@media(max-width:1120px){#mobile-apps .kd-app-roadmap ol{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:20px}}
+@media(max-width:760px){#mobile-apps.kd-app-feature{padding:22px;border-radius:19px}#mobile-apps .kd-app-layout{grid-template-columns:minmax(0,1fr);gap:30px}#mobile-apps .kd-app-copy h3{font-size:clamp(31px,7vw,46px)}#mobile-apps .kd-app-showcase{padding-top:0}#mobile-apps .kd-app-device{width:min(100%,302px)}#mobile-apps .kd-app-roadmap ol{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}#mobile-apps .kd-app-roadmap li:last-child{grid-column:1/-1}}
+@media(max-width:440px){#mobile-apps.kd-app-feature{padding:17px;margin-bottom:25px}#mobile-apps .kd-app-eyebrow{font-size:10px;gap:6px;letter-spacing:.025em}#mobile-apps .kd-app-copy h3{font-size:32px}#mobile-apps .kd-app-actions{display:grid;gap:5px}#mobile-apps .kd-app-primary{width:100%;justify-content:center}#mobile-apps .kd-app-secondary{justify-content:center}#mobile-apps .kd-app-platforms{gap:5px;margin:17px 0 20px}#mobile-apps .kd-app-platforms span{font-size:11px;padding:6px 9px}#mobile-apps .kd-app-screen{height:468px}#mobile-apps .kd-app-demo-note{text-wrap:balance}#mobile-apps .kd-app-roadmap ol{grid-template-columns:minmax(0,1fr);gap:12px}#mobile-apps .kd-app-roadmap li:last-child{grid-column:auto}#mobile-apps .kd-app-roadmap{margin-top:24px;padding-top:20px}#mobile-apps .kd-app-roadmap h4{font-size:18px}#mobile-apps .kd-app-roadmap li{gap:11px}#mobile-apps .kd-app-roadmap li strong{font-size:13px}#mobile-apps .kd-app-roadmap li div>span{font-size:12px}#mobile-apps .kd-app-demo-caption{font-size:10px}}
+@media(max-width:360px){#mobile-apps.kd-app-feature{padding:13px}#mobile-apps .kd-app-copy h3{font-size:29px}#mobile-apps .kd-app-device{padding:6px;border-radius:30px}#mobile-apps .kd-app-screen{border-radius:24px;height:462px}#mobile-apps .kd-phone-content h4{font-size:21px}#mobile-apps .kd-phone-status{grid-template-columns:1fr 77px 1fr;padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){#mobile-apps *{transition:none!important;animation:none!important}}
+
+#mobile-apps .kd-app-email{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:2px 0 -7px;color:#e3c18e;text-decoration:underline;text-underline-offset:3px;font-size:13px;font-weight:600;overflow-wrap:anywhere;white-space:normal}
+#mobile-apps .kd-app-email:hover{color:#f4dfbb}
+@media(max-width:440px){#mobile-apps .kd-app-email{display:flex;justify-content:center;text-align:center;margin:0 0 -4px}}
