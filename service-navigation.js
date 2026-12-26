@@ -13,13 +13,31 @@
   const decline=document.getElementById('privacyDismiss');
   const settings=document.getElementById('privacyOpen');
   const description=document.getElementById('privacyText');
-  if(!notice || !accept || !decline || !settings || !description) return;
+  const title=document.getElementById('privacyTitle');
+  const more=notice?.querySelector('.privacy-actions a');
+  if(!notice || !accept || !decline || !settings || !description || !title || !more) return;
   const english=document.documentElement.lang==='en';
-  description.textContent=english
-    ? 'With your permission, Yandex Metrica measures visits and clicks on contact links. No session recording or form contents are collected by this site’s counter. You can refuse or change your choice at any time.'
-    : 'С вашего разрешения Яндекс Метрика считает посещения и переходы по контактным ссылкам. Счётчик сайта не записывает сессии и содержимое полей форм. Можно отказаться или изменить выбор в любое время.';
-  accept.textContent=english?'Allow analytics':'Разрешить аналитику';
-  decline.textContent=english?'Without analytics':'Без аналитики';
+  function renderSettings(showSettings){
+    notice.classList.toggle('privacy-compact',!showSettings);
+    title.hidden=!showSettings;
+    decline.hidden=!showSettings;
+    if(showSettings){
+      title.textContent=english?'Privacy settings':'Настройки конфиденциальности';
+      more.textContent=english?'Learn more':'Подробнее';
+      description.replaceChildren(english
+        ? 'Yandex Metrica measures visits and contact clicks with your permission. No session recording or form contents. You can change your choice at any time. '
+        : 'Яндекс Метрика с вашего согласия учитывает посещения и переходы по контактам. Без записи сессий и полей форм. Выбор можно изменить в любое время. ',more);
+      accept.textContent=english?'Allow analytics':'Разрешить аналитику';
+      decline.textContent=english?'Without analytics':'Без аналитики';
+    }else{
+      more.textContent='cookie';
+      description.replaceChildren(english?'We use ':'Мы используем ',more,english
+        ? ' for website analytics. By clicking OK, you allow analytics.'
+        : ' для аналитики сайта. Нажимая «ОК», вы разрешаете аналитику.');
+      accept.textContent=english?'OK':'ОК';
+    }
+  }
+  renderSettings(false);
   notice.hidden=choice!==null;
   function enable(){
     if(started || choice!=='yes') return;
@@ -60,7 +78,7 @@
   }
   accept.onclick=()=>remember('yes');
   decline.onclick=()=>remember('no');
-  settings.onclick=()=>{notice.hidden=false;accept.focus()};
+  settings.onclick=()=>{renderSettings(true);notice.hidden=false;accept.focus()};
   window.addEventListener('storage',e=>{
     if(e.key===KEY && e.newValue!==choice) location.reload();
   });
