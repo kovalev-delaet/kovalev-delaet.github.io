@@ -1,4 +1,4 @@
-/* Home only: approved first-screen hierarchy, goal shortcuts and concept cards. */
+/* Home only: approved first-screen hierarchy and concept cards. */
 body main #home.hero .actions{
  display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;
 }
@@ -20,17 +20,6 @@ body main #home.hero .hero-project-action:is(:hover,:focus-visible){
 #home .hero-secondary-actions :is(.hero-presentation-link,.service-jump){display:inline-flex;align-items:center;gap:7px;min-height:38px;width:auto;padding:3px 0;color:#d9bd87;font-size:13px;font-weight:500;line-height:1.35;text-decoration:underline;text-underline-offset:3px;text-align:left}
 #home .hero-secondary-actions .hero-presentation-link svg{width:15px;height:15px;flex:none}
 #home .hero-secondary-actions a:is(:hover,:focus-visible){color:#ffe8b6}
-/* Goal choices are ordinary links. The eight full service cards below remain untouched. */
-#services .kd-goal-nav{display:block;color:inherit;margin:18px 0 22px;padding:16px;border:1px solid #bba47c55;border-radius:20px;background:linear-gradient(135deg,#25221b,#17181b)}
-.kd-goal-nav h3{margin:0;color:#f5f2ec;font-size:18px;line-height:1.25}
-.kd-goal-nav>p{margin:5px 0 12px;color:#c7c4c0;font-size:13px;line-height:1.45}
-.kd-goal-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:0}
-.kd-goal-card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:13px;border:1px solid #bba47c60;border-radius:13px;background:#10111496}
-.kd-goal-card strong{display:block;color:#f3dec0;font-size:14px;line-height:1.3}
-.kd-goal-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;min-width:0}
-#services .kd-goal-links a{display:inline-flex;align-items:center;justify-content:flex-start;gap:5px;max-width:100%;min-height:36px;padding:7px 10px;border:1px solid #e4b46a88;border-radius:11px;color:#f1d49b;background:#ffffff03;font-size:12px;line-height:1.3;overflow-wrap:anywhere;white-space:normal}
-#services .kd-goal-links a span{flex:none}
-#services .kd-goal-links a:is(:hover,:focus-visible){border-color:#e4b46a;background:#e4b46a12;color:#fff0d0}
 /* Clearly labelled fictional-data concepts, not client cases. */
 .kd-home-demos{padding-top:12px}
 .kd-home-demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -42,7 +31,6 @@ body main #home.hero .hero-project-action:is(:hover,:focus-visible){
 .kd-home-demo-card h3{font-size:clamp(20px,2.1vw,27px);line-height:1.2;color:#f3e7d2;margin:0}
 .kd-home-demo-card p{color:#cdc9c4;font-size:14px;line-height:1.5;margin:0}
 body main .kd-home-demo-card .kd-home-demo-action{align-self:flex-start;min-height:42px;max-width:100%;margin-top:5px;font-size:14px;padding:10px 18px;font-weight:600;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
-@media(max-width:1050px){.kd-goal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){
  /* Keep the same festive tree but place it in a compact lower band. */
  .kd-holiday #home.hero:has(>.kd-season:not([hidden]))>.wrap,.kd-holiday #home.hero>.wrap{padding-top:27px!important;padding-bottom:27px!important}
@@ -64,13 +52,6 @@ body main .kd-home-demo-card .kd-home-demo-action{align-self:flex-start;min-heig
  #home .pay-promise span{font-size:12px;line-height:1.35}
  #home .hero-secondary-actions{justify-content:space-between;gap:7px 12px}
  #home .hero-secondary-actions :is(.hero-presentation-link,.service-jump){min-height:36px;font-size:12px}
- #services .kd-goal-nav{padding:12px;margin:14px 0 18px}
- .kd-goal-nav h3{font-size:17px}
- .kd-goal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .kd-goal-card{padding:10px;gap:8px}
- .kd-goal-card:last-child{grid-column:1/-1}
- .kd-goal-card strong{font-size:13px}
- #services .kd-goal-links a{min-height:42px;padding:7px 8px}
  #interactive-concepts{scroll-margin-top:28px}
  .kd-home-demo-grid{grid-template-columns:1fr;gap:13px}
  .kd-home-demo-card{padding:16px;gap:11px}
@@ -80,4 +61,4 @@ body main .kd-home-demo-card .kd-home-demo-action{align-self:flex-start;min-heig
  .kd-home-demo-card p{font-size:13px}
  body main .kd-home-demo-card .kd-home-demo-action{min-height:44px;padding:10px 14px}
 }
-@media(max-width:360px){.kd-goal-grid{grid-template-columns:1fr}.kd-goal-card:last-child{grid-column:auto}.kd-home-demo-card{padding:13px;gap:8px}}
+@media(max-width:360px){.kd-home-demo-card{padding:13px;gap:8px}}
