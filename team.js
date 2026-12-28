@@ -6,7 +6,7 @@
  if(!nav)return;
  const contactLink=nav.querySelector('a[href="#contact"]');
  const details=nav.querySelector(en?'a[href="en-requisites.html"]':'a[href="requisites.html"]');
- if(!contactLink||!details||nav.querySelector('a[href="#kd-team"]'))return;
+ if(!contactLink||!details||nav.querySelector('a[href="#kd-team"]')||nav.querySelector('[data-developments-nav]'))return;
  const link=document.createElement('a');
  link.href='#kd-team';
  const label=solo?(en?'Director':'Руководитель'):(en?'Team':'Команда');
