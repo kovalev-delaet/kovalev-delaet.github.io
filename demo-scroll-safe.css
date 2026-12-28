@@ -3,6 +3,8 @@
 .kd-demo-scroll-preview iframe{display:block;width:100%;max-width:100%;margin:0!important}
 .kd-demo-tap-layer,.kd-demo-mobile-note{display:none}
 @media(max-width:900px),(pointer:coarse){
+  .kd-demo-fullscreen-desktop{display:none!important}
+
   #app-demo .kd-demo-scroll-preview,#web-demo .kd-demo-scroll-preview{display:block;position:relative;overflow:hidden;width:100%;max-width:100%;height:clamp(270px,49vh,420px);margin:16px 0 0;border:1px solid #cba363aa;border-radius:20px;background:#151518;touch-action:pan-y;touch-action:pan-y pinch-zoom}
   #app-demo .kd-demo-scroll-preview iframe,#web-demo .kd-demo-scroll-preview iframe{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:19px!important;pointer-events:none!important}
   .kd-demo-tap-layer{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding:13px;background:linear-gradient(0deg,#0d0e10e6 0%,#0d0e1000 32%);touch-action:pan-y;touch-action:pan-y pinch-zoom}
