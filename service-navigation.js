@@ -135,7 +135,7 @@
   const list=document.createElement('div');list.className='kd-choice-list';
   for(const [icon,url,next,label] of options){
    const el=document.createElement(url?'a':'button');if(url){el.href=url;if(url.startsWith('https:')){el.target='_blank';el.rel='noopener noreferrer'}}else{el.type='button';el.onclick=()=>show(next)}
-   el.innerHTML=icons[icon];const span=document.createElement('span');span.textContent=label||names[icon];el.append(span);list.append(el);
+   el.dataset.kdIcon=icon;el.innerHTML=icons[icon];const span=document.createElement('span');span.textContent=label||names[icon];el.append(span);list.append(el);
   }
   d.append(list);
   if(view!=='main'){const back=document.createElement('button');back.type='button';back.className='kd-back';back.textContent=t('Назад','Back');back.onclick=()=>show('main');d.append(back)}
@@ -176,7 +176,7 @@
  const panel=document.createElement('div');panel.className='kd-contact-options';panel.id='kd-contact-options';panel.hidden=true;
  for(const [key,url] of [['call',null],['tg',null],['wa',wa],['max',max]]){
   const el=document.createElement(url?'a':'button');if(url){el.href=url;el.target='_blank';el.rel='noopener noreferrer'}else{el.type='button';el.onclick=()=>{open(false);show(key==='tg'?'telegram':'phone',button)}}
-  el.innerHTML=icons[key];el.setAttribute('aria-label',names[key]);el.title=names[key];panel.append(el);
+  el.dataset.kdIcon=key;el.innerHTML=icons[key];el.setAttribute('aria-label',names[key]);el.title=names[key];panel.append(el);
  }
  const button=document.createElement('button');button.type='button';button.className='kd-float-trigger';button.setAttribute('aria-label',names.chat);button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',panel.id);button.innerHTML=icons.call;
  root.append(panel,button);document.body.append(root);
@@ -199,3 +199,6 @@
  document.addEventListener('pointerdown',e=>{if(!root.contains(e.target))open(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){open(false);button.focus()}});
 })();
+
+/* Optical sizing: brand marks remain legible on mobile. */
+(()=>{const s=document.createElement('style');s.textContent='#kd-contact-widget .kd-contact-options [data-kd-icon="tg"] svg,#kd-contact-widget .kd-contact-options [data-kd-icon="wa"] svg{width:34px!important;height:34px!important}#kd-unified-contact [data-kd-icon="tg"] svg,#kd-unified-contact [data-kd-icon="wa"] svg{width:30px!important;height:30px!important}';document.head.append(s)})();
