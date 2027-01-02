@@ -145,6 +145,12 @@
  d.addEventListener('close',()=>{last?.focus?.();last=null});
  d.addEventListener('click',e=>{if(e.target===d)d.close()});
  document.addEventListener('click',e=>{
+  const link=e.target instanceof Element?e.target.closest('a[href]'):null;
+  if(link&&!d.contains(link)&&link.id!=='serviceBriefSend'){
+   const href=link.getAttribute('href')||'';
+   if(/^https:\/\/t\.me\/(?:Lewii2008|KovalevDelaet_Assistant_bot)(?:[/?#]|$)/i.test(href)){e.preventDefault();e.stopImmediatePropagation();show('telegram',link);return}
+   if(/^tel:/i.test(href)){e.preventDefault();e.stopImmediatePropagation();show('phone',link);return}
+  }
   const el=e.target instanceof Element?e.target.closest('[data-contact],[data-callback],#fromBrief'):null;
   if(!el)return;e.preventDefault();e.stopImmediatePropagation();show(el.matches('[data-callback],#fromBrief')?'phone':'main',el);
  },true);
