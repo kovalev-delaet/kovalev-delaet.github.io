@@ -180,7 +180,7 @@
  function place(){
   const size=button.getBoundingClientRect().width, gap=10;
   if(pos){pos.x=clamp(pos.x,gap,innerWidth-size-gap);pos.y=clamp(pos.y,gap,innerHeight-size-gap);root.style.left=pos.x+'px';root.style.top=pos.y+'px';root.style.right='auto';root.style.bottom='auto';}
-  const r=button.getBoundingClientRect();root.classList.toggle('kd-panel-below',r.top>innerHeight-r.bottom);
+  const r=button.getBoundingClientRect();root.classList.toggle('kd-panel-below',r.top<innerHeight-r.bottom);
   root.classList.toggle('kd-panel-left',r.right>innerWidth/2);
  }
  try{const p=JSON.parse(localStorage.getItem(key));if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))pos=p}catch(_){}
