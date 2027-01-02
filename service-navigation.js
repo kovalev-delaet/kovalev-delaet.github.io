@@ -127,7 +127,7 @@
  function show(view='main',trigger=null){
   if(trigger)last=trigger;
   const title={main:t('Связаться','Contact us'),phone:t('Телефон или мессенджер','Phone or messenger'),telegram:'Telegram'}[view];
-  const options=view==='main'?[['call',null,'phone'],['tg',null,'telegram'],['mail',mail]]:view==='phone'?[['call','tel:'+phone],['tg',null,'telegram'],['wa',wa],['max',max]]:[['tg',bot,null,t('Получить консультацию у бота','Consult the bot')],['tg',tg,null,t('Написать напрямую','Message us directly')]];
+  const options=view==='main'?[['call',null,'phone'],['tg',null,'telegram'],['wa',wa],['max',max],['mail',mail]]:view==='phone'?[['call','tel:'+phone],['tg',null,'telegram'],['wa',wa],['max',max]]:[['tg',bot,null,t('Получить консультацию у бота','Consult the bot')],['tg',tg,null,t('Написать напрямую','Message us directly')]];
   d.replaceChildren();
   const close=document.createElement('button');close.type='button';close.className='kd-close';close.textContent='×';close.setAttribute('aria-label',t('Закрыть','Close'));close.onclick=()=>d.close();
   const h=document.createElement('h2');h.id='kd-contact-title';h.textContent=title;
